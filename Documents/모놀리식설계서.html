@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naru - 모놀리식 설계서</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });</script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.7;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+        .header {
+            background: linear-gradient(135deg, #e67e22, #f39c12);
+            color: white;
+            padding: 50px 40px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .meta {
+            margin-top: 20px;
+            display: flex;
+            gap: 24px;
+            font-size: 0.9em;
+            opacity: 0.85;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 1.5em;
+            color: #e67e22;
+            margin-bottom: 8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #fdebd0;
+        }
+        .section h3 {
+            font-size: 1.15em;
+            color: #555;
+            margin: 24px 0 12px 0;
+        }
+        .section p {
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.92em;
+        }
+        thead th {
+            background: #e67e22;
+            color: white;
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+        thead th:first-child { border-radius: 8px 0 0 0; }
+        thead th:last-child { border-radius: 0 8px 0 0; }
+        tbody td {
+            padding: 11px 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        tbody tr:hover { background: #fef9f2; }
+        tbody tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+        tbody tr:last-child td:last-child { border-radius: 0 0 8px 0; }
+
+        .mermaid-wrapper {
+            background: #fef9f2;
+            border: 1px solid #f5d5a0;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+        .tech-card {
+            background: #fef9f2;
+            border: 1px solid #f5d5a0;
+            border-radius: 10px;
+            padding: 18px;
+        }
+        .tech-card h4 {
+            color: #e67e22;
+            margin: 0 0 8px 0;
+            font-size: 1em;
+        }
+        .tech-card p {
+            font-size: 0.88em;
+            color: #666;
+            margin: 0;
+        }
+        .tech-card .tech-name {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .toc {
+            background: white;
+            border-radius: 12px;
+            padding: 28px 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .toc h2 { font-size: 1.3em; color: #333; margin-bottom: 14px; }
+        .toc ol { padding-left: 20px; }
+        .toc li { margin: 6px 0; }
+        .toc a { color: #e67e22; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+
+        .note {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92em;
+            color: #555;
+        }
+
+        .compare {
+            background: #f0f4ff;
+            border-left: 4px solid #6366f1;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92em;
+            color: #555;
+        }
+
+        code {
+            background: #f5f0eb;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #c0392b;
+        }
+
+        .footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.85em;
+            margin-top: 40px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Naru - 모놀리식 설계서</h1>
+        <p>Phase 1: 모놀리식 아키텍처 → Phase 2: MSA 전환</p>
+        <div class="meta">
+            <span>버전: 1.0</span>
+            <span>작성일: 2026-04-15</span>
+            <span>작성자: haru</span>
+        </div>
+    </div>
+
+    <!-- TOC -->
+    <div class="toc">
+        <h2>목차</h2>
+        <ol>
+            <li><a href="#overview">개요 및 전략</a></li>
+            <li><a href="#architecture">모놀리식 아키텍처</a></li>
+            <li><a href="#package">패키지 구조</a></li>
+            <li><a href="#db">데이터베이스 구조</a></li>
+            <li><a href="#flow">주요 흐름</a></li>
+            <li><a href="#techstack">기술 스택</a></li>
+            <li><a href="#container">컨테이너 구성</a></li>
+            <li><a href="#migration">MSA 전환 계획</a></li>
+        </ol>
+    </div>
+
+    <!-- 1. 개요 및 전략 -->
+    <div class="section" id="overview">
+        <h2>1. 개요 및 전략</h2>
+        <p>Naru는 <strong>모놀리식으로 먼저 기능을 완성</strong>한 뒤, <strong>MSA로 전환</strong>하는 2단계 전략을 취합니다. 이를 통해 기능 개발에 집중할 수 있고, MSA 전환 과정 자체가 포트폴리오의 기술적 스토리가 됩니다.</p>
+
+        <h3>왜 모놀리식 먼저인가</h3>
+        <table>
+            <thead>
+                <tr><th>이유</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>빠른 기능 완성</strong></td><td>인프라 세팅(Gateway, Eureka, Kafka) 없이 바로 기능 개발 시작</td></tr>
+                <tr><td><strong>단순한 개발 환경</strong></td><td>컨테이너 5개면 충분, 로컬 PC 부담 적음</td></tr>
+                <tr><td><strong>디버깅 용이</strong></td><td>하나의 앱에서 전체 흐름 추적 가능</td></tr>
+                <tr><td><strong>전환 스토리</strong></td><td>"모놀리식의 한계를 경험하고 MSA로 전환했다"는 면접 포인트</td></tr>
+            </tbody>
+        </table>
+
+        <h3>모놀리식 vs MSA 비교</h3>
+        <table>
+            <thead>
+                <tr><th>항목</th><th>Phase 1 (모놀리식)</th><th>Phase 2 (MSA)</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>애플리케이션</strong></td><td>Spring Boot 1개</td><td>Spring Boot 6개 + 인프라 3개</td></tr>
+                <tr><td><strong>서비스 간 통신</strong></td><td>메서드 호출</td><td>REST (OpenFeign) + Kafka</td></tr>
+                <tr><td><strong>DB</strong></td><td>MariaDB 1개 (스키마 분리)</td><td>동일</td></tr>
+                <tr><td><strong>검색</strong></td><td>MariaDB LIKE 또는 Full-Text</td><td>Elasticsearch</td></tr>
+                <tr><td><strong>피드</strong></td><td>DB 쿼리 (팔로잉 JOIN)</td><td>Redis 캐시 (Fan-out)</td></tr>
+                <tr><td><strong>알림</strong></td><td>SSE (앱 내부)</td><td>Kafka → Notification Service → SSE</td></tr>
+                <tr><td><strong>컨테이너</strong></td><td>~5개</td><td>~14개</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 2. 모놀리식 아키텍처 -->
+    <div class="section" id="architecture">
+        <h2>2. 모놀리식 아키텍처</h2>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph TB
+    subgraph Frontend["Frontend (Next.js :514)"]
+        direction TB
+        Pages["Pages\n(홈 피드 / 탐색 / 프로필 / 검색)"]
+        Components["Components\n(PostCard / Feed / Comment\nNavbar / ProfileHeader)"]
+        State["상태 관리\n(Zustand + TanStack Query)"]
+        SSE["EventSource (SSE)\n실시간 알림 수신"]
+    end
+
+    Nginx["Nginx (Reverse Proxy)"]
+
+    subgraph Backend["Backend (Spring Boot :515)"]
+        direction TB
+        REST["REST API\n(/api/auth, /api/posts,\n/api/feed, /api/social,\n/api/search, /api/notifications)"]
+        SSEB["SseEmitter\n실시간 알림 발송"]
+    end
+
+    MariaDB[("MariaDB :516\n(3 schemas)")]
+    Redis[("Redis :517\n(feed cache / session / notification)")]
+    MinIO["MinIO :518\n(이미지 저장, console :519)"]
+
+    Pages --> Components
+    Components --> State
+    State -->|"REST API 호출\n(TanStack Query)"| Nginx
+    SSE -->|"SSE 연결"| Nginx
+
+    Nginx -->|"/api/**"| REST
+    Nginx -->|"/api/notifications/subscribe"| SSEB
+    Nginx -->|"정적 파일"| Frontend
+
+    REST --> MariaDB
+    REST --> Redis
+    REST --> MinIO
+    SSEB --> Redis
+
+    style Frontend fill:#1a1a2e,color:#e0e0e0,stroke:#4a90d9
+    style Backend fill:#fef3e2,color:#333,stroke:#e67e22
+    style Pages fill:#4a90d9,color:#fff,stroke:none
+    style Components fill:#4a90d9,color:#fff,stroke:none
+    style State fill:#2d6a9f,color:#fff,stroke:none
+    style SSE fill:#2d6a9f,color:#fff,stroke:none
+    style Nginx fill:#009639,color:#fff,stroke:none
+    style REST fill:#e67e22,color:#fff,stroke:none
+    style SSEB fill:#e67e22,color:#fff,stroke:none
+    style MariaDB fill:#003545,color:#fff,stroke:none
+    style Redis fill:#dc382d,color:#fff,stroke:none
+    style MinIO fill:#c72c48,color:#fff,stroke:none
+            </pre>
+        </div>
+
+        <h3>Frontend 주요 구성</h3>
+        <table>
+            <thead>
+                <tr><th>구성 요소</th><th>기술</th><th>역할</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Pages</strong></td><td>Next.js App Router</td><td>홈 피드, 탐색, 프로필, 검색, 알림, 게시글 상세 등 페이지</td></tr>
+                <tr><td><strong>Components</strong></td><td>React</td><td>PostCard, Feed, CommentList, Navbar, ProfileHeader 등 재사용 컴포넌트</td></tr>
+                <tr><td><strong>서버 상태</strong></td><td>TanStack Query</td><td>API 요청, 캐싱, 무한 스크롤(useInfiniteQuery)</td></tr>
+                <tr><td><strong>클라이언트 상태</strong></td><td>Zustand</td><td>로그인 유저 정보, UI 상태 (모달, 사이드바 등)</td></tr>
+                <tr><td><strong>실시간 알림</strong></td><td>EventSource (SSE)</td><td>서버에서 보내는 알림을 수신하여 알림 아이콘에 반영</td></tr>
+                <tr><td><strong>스타일링</strong></td><td>Tailwind CSS</td><td>유틸리티 기반 반응형 UI</td></tr>
+                <tr><td><strong>이미지 처리</strong></td><td>Next.js Image</td><td>이미지 최적화, lazy loading, MinIO/S3 이미지 표시</td></tr>
+            </tbody>
+        </table>
+
+        <div class="compare">
+            <strong>MSA와 비교:</strong> Gateway, Eureka, Config Server, Kafka, Elasticsearch가 빠지고, 하나의 Spring Boot 앱이 모든 기능을 담당합니다. 프론트엔드는 MSA 전환 후에도 동일하게 유지되며, API 엔드포인트만 Gateway 주소로 변경됩니다.
+        </div>
+    </div>
+
+    <!-- 3. 패키지 구조 -->
+    <div class="section" id="package">
+        <h2>3. 패키지 구조</h2>
+        <p>모놀리식이지만 <strong>도메인별로 패키지를 분리</strong>하여, 나중에 MSA로 전환할 때 패키지 단위로 서비스를 떼어낼 수 있도록 설계합니다.</p>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph TB
+    subgraph App["com.naru"]
+        direction TB
+        subgraph auth["auth"]
+            AC["controller"]
+            AS["service"]
+            AR["repository"]
+            AE["entity"]
+            AD["dto"]
+        end
+        subgraph post["post"]
+            PC["controller"]
+            PS["service"]
+            PR["repository"]
+            PE["entity"]
+            PD["dto"]
+        end
+        subgraph feed["feed"]
+            FC["controller"]
+            FS["service"]
+        end
+        subgraph social["social"]
+            SC["controller"]
+            SS["service"]
+            SR["repository"]
+            SE["entity"]
+            SD["dto"]
+        end
+        subgraph search["search"]
+            XC["controller"]
+            XS["service"]
+        end
+        subgraph notification["notification"]
+            NC["controller"]
+            NS["service"]
+        end
+        subgraph global["global (공통)"]
+            GC["config"]
+            GS["security"]
+            GE["exception"]
+            GU["util"]
+        end
+    end
+
+    style App fill:#fef9f2,stroke:#e67e22
+    style auth fill:#e8daef,stroke:#8e44ad
+    style post fill:#d5f5e3,stroke:#27ae60
+    style feed fill:#fdebd0,stroke:#e67e22
+    style social fill:#d6eaf8,stroke:#2980b9
+    style search fill:#fcf3cf,stroke:#f1c40f
+    style notification fill:#fadbd8,stroke:#e74c3c
+    style global fill:#eaecee,stroke:#7f8c8d
+            </pre>
+        </div>
+
+        <h3>패키지별 역할</h3>
+        <table>
+            <thead>
+                <tr><th>패키지</th><th>역할</th><th>MSA 전환 시</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>auth</code></td><td>회원가입, 로그인, JWT, 프로필</td><td>→ Auth Service</td></tr>
+                <tr><td><code>post</code></td><td>게시글 CRUD, 이미지, 좋아요, 댓글, 북마크, 해시태그</td><td>→ Post Service</td></tr>
+                <tr><td><code>feed</code></td><td>홈 피드 조회 (팔로잉 기반)</td><td>→ Feed Service</td></tr>
+                <tr><td><code>social</code></td><td>팔로우/언팔로우, 팔로워/팔로잉 목록</td><td>→ Social Service</td></tr>
+                <tr><td><code>search</code></td><td>사용자/해시태그/게시글 검색</td><td>→ Search Service</td></tr>
+                <tr><td><code>notification</code></td><td>알림 저장/조회, SSE 전달</td><td>→ Notification Service</td></tr>
+                <tr><td><code>global</code></td><td>Security 설정, 예외 처리, 공통 유틸</td><td>→각 서비스에 복사 또는 공통 라이브러리</td></tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            <strong>핵심 규칙:</strong> 패키지 간 의존은 <strong>Service 레이어를 통해서만</strong> 합니다. 예를 들어 <code>post.service</code>가 <code>auth.repository</code>를 직접 호출하지 않고, <code>auth.service</code>를 통해 접근합니다. 이 규칙을 지키면 MSA 전환 시 서비스 간 호출을 REST API로 바꾸기만 하면 됩니다.
+        </div>
+    </div>
+
+    <!-- 4. 데이터베이스 구조 -->
+    <div class="section" id="db">
+        <h2>4. 데이터베이스 구조</h2>
+        <p>모놀리식 단계에서도 <strong>스키마를 분리</strong>해둡니다. MSA 전환 시 스키마별로 DB를 나누거나 그대로 유지할 수 있어 유연합니다.</p>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph LR
+    subgraph MariaDB["MariaDB :516"]
+        direction TB
+        S1["naru_auth\n(users, profiles)"]
+        S2["naru_post\n(posts, images, comments,\nlikes, bookmarks, hashtags)"]
+        S3["naru_social\n(follows, blocks)"]
+    end
+
+    subgraph Redis["Redis :517"]
+        R1["feed:{userId}\n유저별 피드 캐시"]
+        R2["notification:{userId}\n유저별 알림"]
+        R3["token:blacklist\n토큰 블랙리스트"]
+    end
+
+    App["Naru App"] --> MariaDB
+    App --> Redis
+
+    style MariaDB fill:#ede9fe,stroke:#6366f1
+    style Redis fill:#fce4ec,stroke:#dc382d
+    style App fill:#e67e22,color:#fff,stroke:none
+            </pre>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>DB</th><th>용도</th><th>비고</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>MariaDB</strong></td><td>회원, 게시글, 팔로우 등 영구 데이터</td><td>스키마 3개 분리 (naru_auth, naru_post, naru_social)</td></tr>
+                <tr><td><strong>Redis</strong></td><td>피드 캐시, 알림, 세션, 토큰 블랙리스트</td><td>key prefix로 용도 구분</td></tr>
+                <tr><td><strong>MinIO</strong></td><td>이미지 저장</td><td>S3 호환, 운영 시 AWS S3 전환 가능</td></tr>
+            </tbody>
+        </table>
+
+        <div class="compare">
+            <strong>MSA 전환 시 변경점:</strong> Elasticsearch 추가 (검색 전용). MariaDB와 Redis는 그대로 유지하거나 필요 시 인스턴스 분리.
+        </div>
+    </div>
+
+    <!-- 5. 주요 흐름 -->
+    <div class="section" id="flow">
+        <h2>5. 주요 흐름</h2>
+
+        <h3>5.1 게시글 작성</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor User as 사용자
+    participant App as Naru App
+    participant DB as MariaDB
+    participant S3 as MinIO
+    participant R as Redis
+
+    User->>App: 게시글 작성 (이미지 + 텍스트 + 해시태그)
+    App->>S3: 이미지 업로드
+    S3-->>App: 이미지 URL 반환
+    App->>DB: 게시글 저장 (naru_post)
+    App->>DB: 해시태그 저장
+    App->>DB: 작성자의 팔로워 목록 조회 (naru_social)
+    App->>R: 팔로워들의 피드 캐시에 게시글 ID 추가
+            </pre>
+        </div>
+
+        <div class="compare">
+            <strong>MSA와 비교:</strong> 모놀리식에서는 Post → Social 조회가 <strong>메서드 호출</strong>이지만, MSA에서는 Kafka 이벤트로 Feed Service가 비동기 처리합니다.
+        </div>
+
+        <h3>5.2 피드 조회</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor User as 사용자
+    participant App as Naru App
+    participant R as Redis
+    participant DB as MariaDB
+
+    User->>App: 홈 피드 조회
+    App->>R: feed:{userId}에서 게시글 ID 목록 조회
+    alt 캐시 있음
+        R-->>App: 게시글 ID 목록
+    else 캐시 없음
+        App->>DB: 팔로잉 기반 게시글 조회 (JOIN)
+        App->>R: 결과를 피드 캐시에 저장
+    end
+    App->>DB: 게시글 ID로 상세 정보 + 작성자 정보 조회
+    App-->>User: 피드 응답
+            </pre>
+        </div>
+
+        <h3>5.3 좋아요 + 알림</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor User as 사용자
+    participant App as Naru App
+    participant DB as MariaDB
+    participant R as Redis
+
+    User->>App: 게시글 좋아요
+    App->>DB: 좋아요 저장 + 좋아요 수 갱신 (naru_post)
+    App->>R: 게시글 작성자에게 알림 저장 (notification:{authorId})
+    App-->>App: SSE로 작성자에게 실시간 알림 전송
+            </pre>
+        </div>
+
+        <div class="compare">
+            <strong>MSA와 비교:</strong> 모놀리식에서는 좋아요 → 알림이 <strong>같은 앱 안에서 동기 처리</strong>되지만, MSA에서는 Post → Kafka → Notification으로 비동기 처리됩니다.
+        </div>
+
+        <h3>5.4 팔로우</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor UserA as 사용자 A
+    participant App as Naru App
+    participant DB as MariaDB
+    participant R as Redis
+
+    UserA->>App: B를 팔로우
+    App->>DB: 팔로우 관계 저장 (naru_social)
+    App->>DB: B의 최근 게시글 조회 (naru_post)
+    App->>R: A의 피드 캐시에 B의 게시글 추가
+    App->>R: B에게 팔로우 알림 저장
+    App-->>App: SSE로 B에게 실시간 알림 전송
+            </pre>
+        </div>
+
+        <h3>5.5 검색</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor User as 사용자
+    participant App as Naru App
+    participant DB as MariaDB
+
+    User->>App: "여행" 검색
+    App->>DB: 사용자명 LIKE 검색 (naru_auth)
+    App->>DB: 해시태그 LIKE 검색 (naru_post)
+    App->>DB: 게시글 본문 Full-Text 검색 (naru_post)
+    App-->>User: 사용자 / 해시태그 / 게시글 결과 탭 표시
+            </pre>
+        </div>
+
+        <div class="compare">
+            <strong>MSA 전환 시 변경점:</strong> MariaDB LIKE/Full-Text → <strong>Elasticsearch</strong>로 교체. 형태소 분석, 자동완성, 관련도 정렬 등 검색 품질이 크게 향상됩니다.
+        </div>
+    </div>
+
+    <!-- 6. 기술 스택 -->
+    <div class="section" id="techstack">
+        <h2>6. 기술 스택</h2>
+
+        <h3>6.1 Backend</h3>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>언어 / 프레임워크</h4>
+                <p><span class="tech-name">Java 21 + Spring Boot 3.x</span><br>
+                단일 앱으로 전체 기능 구현, Spring Security + JPA</p>
+            </div>
+            <div class="tech-card">
+                <h4>인증</h4>
+                <p><span class="tech-name">Spring Security + JWT</span><br>
+                Access/Refresh Token, SecurityFilterChain 설정</p>
+            </div>
+            <div class="tech-card">
+                <h4>ORM</h4>
+                <p><span class="tech-name">Spring Data JPA + QueryDSL</span><br>
+                엔티티 매핑, 복잡한 동적 쿼리(피드, 검색)</p>
+            </div>
+            <div class="tech-card">
+                <h4>실시간 알림</h4>
+                <p><span class="tech-name">SseEmitter</span><br>
+                Spring MVC 내장 SSE 지원, 추가 라이브러리 불필요</p>
+            </div>
+        </div>
+
+        <h3>6.2 Database / Storage</h3>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>관계형 데이터</h4>
+                <p><span class="tech-name">MariaDB 11</span><br>
+                회원, 게시글, 팔로우 등 전체 영구 데이터 (스키마 3개 분리)</p>
+            </div>
+            <div class="tech-card">
+                <h4>캐시 / 피드 / 알림</h4>
+                <p><span class="tech-name">Redis</span><br>
+                피드 캐시(Sorted Set), 알림 저장, 토큰 블랙리스트</p>
+            </div>
+            <div class="tech-card">
+                <h4>이미지 저장</h4>
+                <p><span class="tech-name">MinIO (S3 호환)</span><br>
+                게시글/프로필 이미지 저장, 운영 시 AWS S3 전환 가능</p>
+            </div>
+        </div>
+
+        <h3>6.3 Frontend</h3>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>프레임워크</h4>
+                <p><span class="tech-name">Next.js 14+ (React)</span><br>
+                SSR/SSG 지원, App Router 사용</p>
+            </div>
+            <div class="tech-card">
+                <h4>스타일링</h4>
+                <p><span class="tech-name">Tailwind CSS</span><br>
+                유틸리티 기반 CSS, 빠른 UI 개발</p>
+            </div>
+            <div class="tech-card">
+                <h4>상태 관리</h4>
+                <p><span class="tech-name">Zustand + TanStack Query</span><br>
+                클라이언트 상태 + 서버 상태 분리</p>
+            </div>
+            <div class="tech-card">
+                <h4>실시간 알림</h4>
+                <p><span class="tech-name">EventSource (SSE)</span><br>
+                서버에서 클라이언트로 단방향 실시간 알림</p>
+            </div>
+        </div>
+
+        <h3>6.4 DevOps</h3>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>컨테이너</h4>
+                <p><span class="tech-name">Docker + Docker Compose</span><br>
+                앱 + DB + Redis + MinIO 컨테이너화</p>
+            </div>
+            <div class="tech-card">
+                <h4>CI/CD</h4>
+                <p><span class="tech-name">GitHub Actions</span><br>
+                빌드, 테스트, Docker 이미지 빌드 자동화</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. 컨테이너 구성 -->
+    <div class="section" id="container">
+        <h2>7. 컨테이너 구성</h2>
+
+        <table>
+            <thead>
+                <tr><th>컨테이너</th><th>이미지</th><th>포트</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Frontend (Next.js)</td><td>자체 빌드</td><td>514 → 3000</td></tr>
+                <tr><td>Naru App</td><td>자체 빌드</td><td>515 → 8080</td></tr>
+                <tr><td>MariaDB</td><td>mariadb:11</td><td>516 → 3306</td></tr>
+                <tr><td>Redis</td><td>redis:7-alpine</td><td>517 → 6379</td></tr>
+                <tr><td>MinIO API</td><td>minio/minio</td><td>518 → 9000</td></tr>
+                <tr><td>MinIO Console</td><td>minio/minio</td><td>519 → 9001</td></tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            총 <strong>5개 컨테이너</strong>. RAM 8GB로도 충분히 실행 가능합니다.
+        </div>
+    </div>
+
+    <!-- 8. MSA 전환 계획 -->
+    <div class="section" id="migration">
+        <h2>8. MSA 전환 계획</h2>
+        <p>모놀리식이 완성된 후, 단계적으로 MSA로 전환합니다.</p>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph LR
+    subgraph Phase1["Phase 1: 모놀리식"]
+        M1["Naru App (1개)"]
+    end
+
+    subgraph Phase2["Phase 2: 인프라 도입"]
+        I1["API Gateway"]
+        I2["Eureka"]
+        I3["Config Server"]
+        I4["Kafka"]
+    end
+
+    subgraph Phase3["Phase 3: 서비스 분리"]
+        S1["Auth Service"]
+        S2["Post Service"]
+        S3["Feed Service"]
+        S4["Social Service"]
+        S5["Search Service"]
+        S6["Notification Service"]
+    end
+
+    Phase1 --> Phase2 --> Phase3
+
+    style Phase1 fill:#fef9f2,stroke:#e67e22
+    style Phase2 fill:#f0f4ff,stroke:#6366f1
+    style Phase3 fill:#ede9fe,stroke:#8b5cf6
+            </pre>
+        </div>
+
+        <h3>전환 단계별 상세</h3>
+        <table>
+            <thead>
+                <tr><th>단계</th><th>작업</th><th>변경되는 것</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Step 1</strong></td>
+                    <td>API Gateway + Eureka + Config Server 구축</td>
+                    <td>모놀리식 앱을 Gateway 뒤에 배치</td>
+                </tr>
+                <tr>
+                    <td><strong>Step 2</strong></td>
+                    <td>Auth Service 분리</td>
+                    <td><code>auth</code> 패키지 → 독립 앱, 내부 호출 → REST API</td>
+                </tr>
+                <tr>
+                    <td><strong>Step 3</strong></td>
+                    <td>Post Service 분리 + Kafka 도입</td>
+                    <td><code>post</code> 패키지 → 독립 앱, 이벤트 발행 시작</td>
+                </tr>
+                <tr>
+                    <td><strong>Step 4</strong></td>
+                    <td>Social + Feed Service 분리</td>
+                    <td>팔로우/피드 로직 분리, Kafka 이벤트 구독</td>
+                </tr>
+                <tr>
+                    <td><strong>Step 5</strong></td>
+                    <td>Search Service 분리 + Elasticsearch 도입</td>
+                    <td>MariaDB 검색 → Elasticsearch, CQRS 패턴</td>
+                </tr>
+                <tr>
+                    <td><strong>Step 6</strong></td>
+                    <td>Notification Service 분리</td>
+                    <td>알림 로직 분리, Kafka 이벤트 구독 → SSE 전달</td>
+                </tr>
+                <tr>
+                    <td><strong>Step 7</strong></td>
+                    <td>모니터링 (Zipkin, Prometheus, Grafana)</td>
+                    <td>분산 추적 + 메트릭 수집</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>전환 시 핵심 변경 포인트</h3>
+        <table>
+            <thead>
+                <tr><th>모놀리식</th><th>→</th><th>MSA</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>socialService.getFollowers(userId)</code></td><td>→</td><td><code>socialClient.getFollowers(userId)</code> (OpenFeign)</td></tr>
+                <tr><td><code>notificationService.send(notification)</code></td><td>→</td><td><code>kafkaTemplate.send("post-events", event)</code></td></tr>
+                <tr><td><code>postRepository.searchByKeyword(keyword)</code></td><td>→</td><td><code>elasticsearchClient.search(query)</code></td></tr>
+                <tr><td>Spring Security 필터</td><td>→</td><td>Gateway에서 JWT 검증</td></tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            패키지 간 의존을 Service 레이어로 제한해두었기 때문에, 전환 시 <strong>Service 호출부만 OpenFeign 또는 Kafka로 교체</strong>하면 됩니다. Repository나 Entity는 그대로 가져갑니다.
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Naru Project &copy; 2026 | 모놀리식 설계서 v1.0</p>
+    </div>
+
+</div>
+</body>
+</html>

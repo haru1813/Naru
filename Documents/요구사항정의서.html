@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naru - 요구사항 정의서</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.7;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+        .header {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 50px 40px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .meta {
+            margin-top: 20px;
+            display: flex;
+            gap: 24px;
+            font-size: 0.9em;
+            opacity: 0.85;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 1.5em;
+            color: #6366f1;
+            margin-bottom: 8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #ede9fe;
+        }
+        .section h3 {
+            font-size: 1.15em;
+            color: #555;
+            margin: 24px 0 12px 0;
+        }
+        .section p {
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.92em;
+        }
+        thead th {
+            background: #6366f1;
+            color: white;
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+        thead th:first-child { border-radius: 8px 0 0 0; }
+        thead th:last-child { border-radius: 0 8px 0 0; }
+        tbody td {
+            padding: 11px 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        tbody tr:hover { background: #f8f7ff; }
+        tbody tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+        tbody tr:last-child td:last-child { border-radius: 0 0 8px 0; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.82em;
+            font-weight: 600;
+        }
+        .badge.high { background: #ffe0e0; color: #d32f2f; }
+        .badge.mid { background: #fff3cd; color: #f57f17; }
+        .badge.low { background: #e0f2e9; color: #2e7d32; }
+
+        .story {
+            background: #fafafa;
+            border-left: 4px solid #6366f1;
+            padding: 14px 18px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.93em;
+            color: #555;
+        }
+
+        .toc {
+            background: white;
+            border-radius: 12px;
+            padding: 28px 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .toc h2 { font-size: 1.3em; color: #333; margin-bottom: 14px; }
+        .toc ol { padding-left: 20px; }
+        .toc li { margin: 6px 0; }
+        .toc a { color: #6366f1; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+
+        .footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.85em;
+            margin-top: 40px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Naru - 요구사항 정의서</h1>
+        <p>이미지 기반 SNS 플랫폼 (MSA)</p>
+        <div class="meta">
+            <span>버전: 1.0</span>
+            <span>작성일: 2026-04-15</span>
+            <span>작성자: haru</span>
+        </div>
+    </div>
+
+    <!-- TOC -->
+    <div class="toc">
+        <h2>목차</h2>
+        <ol>
+            <li><a href="#overview">프로젝트 개요</a></li>
+            <li><a href="#user">사용자 유형</a></li>
+            <li><a href="#func">기능 요구사항</a></li>
+            <li><a href="#nonfunc">비기능 요구사항</a></li>
+            <li><a href="#userstory">유저 스토리</a></li>
+            <li><a href="#scope">범위 및 제약사항</a></li>
+        </ol>
+    </div>
+
+    <!-- 1. 프로젝트 개요 -->
+    <div class="section" id="overview">
+        <h2>1. 프로젝트 개요</h2>
+        <p>
+            <strong>Naru</strong>는 이미지 기반 SNS 플랫폼입니다.
+            사용자는 사진과 글을 올리고, 다른 사용자를 팔로우하여 피드를 구성하며, 좋아요와 댓글로 소통합니다.
+            마이크로서비스 아키텍처(MSA)로 설계하여 서비스 간 독립적인 개발, 배포, 확장이 가능한 구조를 목표로 합니다.
+        </p>
+
+        <h3>핵심 가치</h3>
+        <table>
+            <thead>
+                <tr><th>키워드</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>시각적 공유</strong></td>
+                    <td>이미지 중심의 콘텐츠 공유, 일상과 관심사를 시각적으로 표현</td>
+                </tr>
+                <tr>
+                    <td><strong>소셜 연결</strong></td>
+                    <td>팔로우 기반의 관계 형성, 피드를 통한 자연스러운 소통</td>
+                </tr>
+                <tr>
+                    <td><strong>발견</strong></td>
+                    <td>해시태그와 탐색 기능을 통해 관심사에 맞는 콘텐츠 발견</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 2. 사용자 유형 -->
+    <div class="section" id="user">
+        <h2>2. 사용자 유형</h2>
+        <table>
+            <thead>
+                <tr><th>유형</th><th>설명</th><th>주요 행위</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>비회원</strong></td>
+                    <td>로그인하지 않은 사용자</td>
+                    <td>탐색 페이지 조회, 프로필 조회 (제한적), 회원가입</td>
+                </tr>
+                <tr>
+                    <td><strong>일반 회원</strong></td>
+                    <td>가입된 사용자</td>
+                    <td>게시글 작성, 좋아요, 댓글, 팔로우, 피드 조회, 북마크</td>
+                </tr>
+                <tr>
+                    <td><strong>관리자</strong></td>
+                    <td>플랫폼 운영자</td>
+                    <td>신고 처리, 사용자 관리, 게시글 관리, 통계 조회</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 3. 기능 요구사항 -->
+    <div class="section" id="func">
+        <h2>3. 기능 요구사항</h2>
+
+        <!-- 3.1 회원 -->
+        <h3>3.1 회원 (Auth Service)</h3>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>기능</th><th>설명</th><th>우선순위</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>AUTH-001</td>
+                    <td>회원가입</td>
+                    <td>이메일/비밀번호 기반 회원가입, 사용자명(유니크) 설정</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>AUTH-002</td>
+                    <td>로그인/로그아웃</td>
+                    <td>JWT 기반 인증, Access/Refresh Token 발급</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>AUTH-003</td>
+                    <td>프로필 관리</td>
+                    <td>프로필 이미지, 자기소개, 사용자명 수정</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>AUTH-005</td>
+                    <td>비밀번호 재설정</td>
+                    <td>이메일 인증을 통한 비밀번호 변경</td>
+                    <td><span class="badge mid">선택</span></td>
+                </tr>
+                <tr>
+                    <td>AUTH-006</td>
+                    <td>계정 비공개 설정</td>
+                    <td>비공개 전환 시 팔로우 요청 승인 필요</td>
+                    <td><span class="badge low">후순위</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 3.2 게시글 -->
+        <h3>3.2 게시글 (Post Service)</h3>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>기능</th><th>설명</th><th>우선순위</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>POST-001</td>
+                    <td>게시글 작성</td>
+                    <td>이미지(최대 5장) + 텍스트 + 해시태그로 게시글 작성</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>POST-002</td>
+                    <td>게시글 수정/삭제</td>
+                    <td>본인 게시글에 한해 텍스트, 해시태그 수정 및 삭제</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>POST-003</td>
+                    <td>이미지 업로드</td>
+                    <td>S3 기반 이미지 저장, 리사이징/썸네일 처리</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>POST-004</td>
+                    <td>게시글 상세 조회</td>
+                    <td>이미지 슬라이더, 본문, 좋아요 수, 댓글 표시</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>POST-005</td>
+                    <td>좋아요</td>
+                    <td>게시글 좋아요 등록/취소, 좋아요 수 표시</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>POST-006</td>
+                    <td>북마크</td>
+                    <td>게시글 저장/해제, 북마크 목록 조회</td>
+                    <td><span class="badge mid">선택</span></td>
+                </tr>
+                <tr>
+                    <td>POST-007</td>
+                    <td>댓글</td>
+                    <td>게시글에 댓글 작성/삭제, 댓글 목록 조회</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>POST-008</td>
+                    <td>대댓글</td>
+                    <td>댓글에 대한 답글 작성</td>
+                    <td><span class="badge low">후순위</span></td>
+                </tr>
+                <tr>
+                    <td>POST-009</td>
+                    <td>신고</td>
+                    <td>부적절한 게시글/댓글 신고</td>
+                    <td><span class="badge mid">선택</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 3.3 피드 -->
+        <h3>3.3 피드 (Feed Service)</h3>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>기능</th><th>설명</th><th>우선순위</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>FEED-001</td>
+                    <td>홈 피드</td>
+                    <td>팔로우한 사용자들의 게시글을 최신순으로 조회</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>FEED-002</td>
+                    <td>무한 스크롤</td>
+                    <td>커서 기반 페이지네이션으로 피드 로딩</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>FEED-003</td>
+                    <td>피드 캐싱</td>
+                    <td>Redis를 활용한 피드 캐싱으로 조회 성능 최적화</td>
+                    <td><span class="badge mid">선택</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 3.4 팔로우 -->
+        <h3>3.4 팔로우 (Social Service)</h3>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>기능</th><th>설명</th><th>우선순위</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>SOC-001</td>
+                    <td>팔로우/언팔로우</td>
+                    <td>다른 사용자 팔로우 및 언팔로우</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>SOC-002</td>
+                    <td>팔로워/팔로잉 목록</td>
+                    <td>사용자의 팔로워, 팔로잉 목록 조회</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>SOC-003</td>
+                    <td>팔로워/팔로잉 수</td>
+                    <td>프로필에 팔로워, 팔로잉 수 표시</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>SOC-004</td>
+                    <td>팔로우 요청</td>
+                    <td>비공개 계정에 팔로우 요청, 수락/거절</td>
+                    <td><span class="badge low">후순위</span></td>
+                </tr>
+                <tr>
+                    <td>SOC-005</td>
+                    <td>사용자 차단</td>
+                    <td>특정 사용자 차단, 차단 목록 관리</td>
+                    <td><span class="badge low">후순위</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 3.5 검색 -->
+        <h3>3.5 검색 (Search Service)</h3>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>기능</th><th>설명</th><th>우선순위</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>SRCH-001</td>
+                    <td>사용자 검색</td>
+                    <td>사용자명, 닉네임 기반 사용자 검색</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>SRCH-002</td>
+                    <td>해시태그 검색</td>
+                    <td>해시태그로 게시글 검색, 인기 해시태그 조회</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>SRCH-003</td>
+                    <td>게시글 검색</td>
+                    <td>본문 키워드 기반 게시글 검색 (Elasticsearch)</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>SRCH-004</td>
+                    <td>탐색 페이지</td>
+                    <td>인기/추천 게시글 그리드 형태로 노출</td>
+                    <td><span class="badge mid">선택</span></td>
+                </tr>
+                <tr>
+                    <td>SRCH-005</td>
+                    <td>최근 검색어</td>
+                    <td>사용자별 최근 검색어 저장 및 조회</td>
+                    <td><span class="badge low">후순위</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 3.6 알림 -->
+        <h3>3.6 알림 (Notification Service)</h3>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>기능</th><th>설명</th><th>우선순위</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>NOTI-001</td>
+                    <td>좋아요 알림</td>
+                    <td>내 게시글에 좋아요가 눌렸을 때 알림</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>NOTI-002</td>
+                    <td>댓글 알림</td>
+                    <td>내 게시글에 댓글이 달렸을 때 알림</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>NOTI-003</td>
+                    <td>팔로우 알림</td>
+                    <td>누군가 나를 팔로우했을 때 알림</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>NOTI-004</td>
+                    <td>알림 목록</td>
+                    <td>받은 알림 목록 조회, 읽음/안읽음 처리</td>
+                    <td><span class="badge high">필수</span></td>
+                </tr>
+                <tr>
+                    <td>NOTI-005</td>
+                    <td>실시간 알림</td>
+                    <td>SSE를 통한 실시간 알림 전달 (새로고침 없이)</td>
+                    <td><span class="badge mid">선택</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 3.7 관리자 -->
+        <h3>3.7 관리자 (Admin)</h3>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>기능</th><th>설명</th><th>우선순위</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>ADM-001</td>
+                    <td>신고 관리</td>
+                    <td>사용자/게시글 신고 접수 및 처리</td>
+                    <td><span class="badge mid">선택</span></td>
+                </tr>
+                <tr>
+                    <td>ADM-002</td>
+                    <td>사용자 관리</td>
+                    <td>사용자 조회, 정지, 탈퇴 처리</td>
+                    <td><span class="badge mid">선택</span></td>
+                </tr>
+                <tr>
+                    <td>ADM-003</td>
+                    <td>게시글 관리</td>
+                    <td>부적절한 게시글 숨김/삭제</td>
+                    <td><span class="badge mid">선택</span></td>
+                </tr>
+                <tr>
+                    <td>ADM-004</td>
+                    <td>대시보드</td>
+                    <td>가입자 수, 게시글 수, 신고 현황 등 통계</td>
+                    <td><span class="badge low">후순위</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 4. 비기능 요구사항 -->
+    <div class="section" id="nonfunc">
+        <h2>4. 비기능 요구사항</h2>
+        <table>
+            <thead>
+                <tr><th>영역</th><th>요구사항</th><th>상세</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>성능</strong></td>
+                    <td>API 응답 시간</td>
+                    <td>일반 API 200ms 이내, 피드 조회 500ms 이내</td>
+                </tr>
+                <tr>
+                    <td><strong>성능</strong></td>
+                    <td>이미지 최적화</td>
+                    <td>업로드 시 리사이징, 썸네일 생성, CDN 캐싱</td>
+                </tr>
+                <tr>
+                    <td><strong>성능</strong></td>
+                    <td>피드 조회</td>
+                    <td>Redis 캐싱 + 커서 기반 페이지네이션으로 빠른 피드 로딩</td>
+                </tr>
+                <tr>
+                    <td><strong>확장성</strong></td>
+                    <td>MSA 구조</td>
+                    <td>각 서비스 독립 배포 및 스케일링 가능</td>
+                </tr>
+                <tr>
+                    <td><strong>가용성</strong></td>
+                    <td>서비스 장애 격리</td>
+                    <td>하나의 서비스 장애가 전체로 전파되지 않도록 Circuit Breaker 적용</td>
+                </tr>
+                <tr>
+                    <td><strong>보안</strong></td>
+                    <td>인증/인가</td>
+                    <td>JWT 기반 인증, API Gateway에서 토큰 검증</td>
+                </tr>
+                <tr>
+                    <td><strong>보안</strong></td>
+                    <td>데이터 보호</td>
+                    <td>비밀번호 BCrypt 해싱, HTTPS 통신</td>
+                </tr>
+                <tr>
+                    <td><strong>관측성</strong></td>
+                    <td>로깅/모니터링</td>
+                    <td>분산 추적(Zipkin), 중앙 로그 수집, 메트릭 모니터링</td>
+                </tr>
+                <tr>
+                    <td><strong>배포</strong></td>
+                    <td>컨테이너화</td>
+                    <td>Docker 기반 컨테이너 배포, Docker Compose 또는 K8s</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 5. 유저 스토리 -->
+    <div class="section" id="userstory">
+        <h2>5. 유저 스토리</h2>
+
+        <h3>콘텐츠 소비자 관점</h3>
+        <div class="story">
+            <strong>US-001</strong> | 사용자로서, 내가 팔로우한 사람들의 최신 게시글을 한눈에 보고 싶다. 그래서 홈 피드에 팔로잉의 게시글이 최신순으로 나와야 한다.
+        </div>
+        <div class="story">
+            <strong>US-002</strong> | 사용자로서, 관심 있는 주제의 게시글을 발견하고 싶다. 그래서 해시태그로 검색하면 관련 게시글 목록이 나와야 한다.
+        </div>
+        <div class="story">
+            <strong>US-003</strong> | 사용자로서, 마음에 드는 게시글에 반응하고 싶다. 그래서 좋아요와 댓글을 남길 수 있어야 한다.
+        </div>
+        <div class="story">
+            <strong>US-004</strong> | 사용자로서, 나중에 다시 보고 싶은 게시글을 저장하고 싶다. 그래서 북마크 기능으로 저장하고 목록에서 다시 볼 수 있어야 한다.
+        </div>
+
+        <h3>콘텐츠 생산자 관점</h3>
+        <div class="story">
+            <strong>US-005</strong> | 사용자로서, 사진과 글로 내 일상을 공유하고 싶다. 그래서 이미지와 텍스트, 해시태그를 포함한 게시글을 작성할 수 있어야 한다.
+        </div>
+        <div class="story">
+            <strong>US-006</strong> | 사용자로서, 내 게시글의 반응을 바로 알고 싶다. 그래서 좋아요나 댓글이 달리면 실시간으로 알림을 받을 수 있어야 한다.
+        </div>
+        <div class="story">
+            <strong>US-007</strong> | 사용자로서, 잘못 올린 글을 수정하고 싶다. 그래서 내 게시글의 텍스트와 해시태그를 수정할 수 있어야 한다.
+        </div>
+
+        <h3>소셜 관점</h3>
+        <div class="story">
+            <strong>US-008</strong> | 사용자로서, 관심 있는 사람의 게시글을 꾸준히 보고 싶다. 그래서 팔로우하면 그 사람의 새 게시글이 내 피드에 나와야 한다.
+        </div>
+        <div class="story">
+            <strong>US-009</strong> | 사용자로서, 누가 나를 팔로우했는지 알고 싶다. 그래서 새로운 팔로워가 생기면 알림을 받을 수 있어야 한다.
+        </div>
+        <div class="story">
+            <strong>US-010</strong> | 사용자로서, 새로운 사람을 발견하고 싶다. 그래서 탐색 페이지에서 인기 게시글과 추천 사용자를 볼 수 있어야 한다.
+        </div>
+    </div>
+
+    <!-- 6. 범위 및 제약사항 -->
+    <div class="section" id="scope">
+        <h2>6. 범위 및 제약사항</h2>
+
+        <h3>프로젝트 범위</h3>
+        <table>
+            <thead>
+                <tr><th>포함</th><th>미포함</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>회원가입/로그인 (JWT)</td>
+                    <td>DM (채팅 기능)</td>
+                </tr>
+                <tr>
+                    <td>게시글 CRUD 및 이미지 업로드</td>
+                    <td>스토리 (24시간 후 삭제)</td>
+                </tr>
+                <tr>
+                    <td>피드 (팔로잉 기반 타임라인)</td>
+                    <td>릴스/쇼츠 (영상 콘텐츠)</td>
+                </tr>
+                <tr>
+                    <td>좋아요, 댓글, 북마크</td>
+                    <td>AI 기반 추천 알고리즘</td>
+                </tr>
+                <tr>
+                    <td>팔로우/팔로잉</td>
+                    <td>모바일 앱 (웹만 지원)</td>
+                </tr>
+                <tr>
+                    <td>해시태그/사용자/게시글 검색</td>
+                    <td>광고 시스템</td>
+                </tr>
+                <tr>
+                    <td>SSE 기반 실시간 알림</td>
+                    <td>푸시 알림 (FCM)</td>
+                </tr>
+                <tr>
+                    <td>관리자 페이지 (기본)</td>
+                    <td>위치 태그 / 지도 연동</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>기술 제약사항</h3>
+        <table>
+            <thead>
+                <tr><th>항목</th><th>제약</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>개발 인원</td>
+                    <td>1인 개발</td>
+                </tr>
+                <tr>
+                    <td>서버 환경</td>
+                    <td>로컬 Docker 기반 개발, 클라우드 배포 예정</td>
+                </tr>
+                <tr>
+                    <td>DB</td>
+                    <td>MariaDB (스키마 분리), Redis (캐시/알림), Elasticsearch (검색)</td>
+                </tr>
+                <tr>
+                    <td>이미지 저장</td>
+                    <td>S3 호환 스토리지 (MinIO 또는 AWS S3)</td>
+                </tr>
+                <tr>
+                    <td>실시간 알림</td>
+                    <td>SSE (Server-Sent Events), WebSocket 미사용</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Naru Project &copy; 2026 | 요구사항 정의서 v1.0</p>
+    </div>
+
+</div>
+</body>
+</html>

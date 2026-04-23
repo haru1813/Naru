@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: Naru
+
+  # MariaDB (naru_auth 스키마)
+  datasource:
+    url: jdbc:mariadb://naru-mariadb:3306/naru_auth
+    username: naru
+    password: naru_1234
+    driver-class-name: org.mariadb.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MariaDBDialect
+        format_sql: true
+    show-sql: true
+
+  # Redis
+  data:
+    redis:
+      host: naru-redis
+      port: 6379
+      password: naru_redis_1234
+
+# JWT
+jwt:
+  secret: naru_jwt_secret_key_change_in_production_1234567890
+  access-token-expiry: 3600000      # 1시간
+  refresh-token-expiry: 1209600000  # 14일
+
+server:
+  port: 8080

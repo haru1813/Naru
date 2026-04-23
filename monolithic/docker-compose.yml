@@ -1,0 +1,77 @@
+services:
+
+  # MariaDB (:516 → 3306)
+  naru-mariadb:
+    image: mariadb:11
+    container_name: naru-mariadb
+    ports:
+      - "516:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    volumes:
+      - naru-mono-mariadb-data:/var/lib/mysql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - naru-mono-net
+    restart: unless-stopped
+
+  # Redis (:517 → 6379)
+  naru-redis:
+    image: redis:7-alpine
+    container_name: naru-redis
+    ports:
+      - "517:6379"
+    command: redis-server --requirepass ${REDIS_PASSWORD}
+    volumes:
+      - naru-mono-redis-data:/data
+    networks:
+      - naru-mono-net
+    restart: unless-stopped
+
+  # Backend (:515 → 8080)
+  naru-backend:
+    build: ./backend
+    container_name: naru-backend
+    ports:
+      - "515:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://naru-mariadb:3306/naru_auth
+      SPRING_DATASOURCE_USERNAME: ${MARIADB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${MARIADB_PASSWORD}
+      SPRING_DATA_REDIS_HOST: naru-redis
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      - naru-mariadb
+      - naru-redis
+    networks:
+      - naru-mono-net
+    restart: unless-stopped
+
+  # MinIO (:518 → 9000, :519 → 9001)
+  naru-minio:
+    image: minio/minio
+    container_name: naru-minio
+    ports:
+      - "518:9000"
+      - "519:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    command: server /data --console-address ":9001"
+    volumes:
+      - naru-mono-minio-data:/data
+    networks:
+      - naru-mono-net
+    restart: unless-stopped
+
+volumes:
+  naru-mono-mariadb-data:
+  naru-mono-redis-data:
+  naru-mono-minio-data:
+
+networks:
+  naru-mono-net:
+    driver: bridge

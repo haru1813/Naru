@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naru - DB 설계서</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });</script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.7;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+        .header {
+            background: linear-gradient(135deg, #0d47a1, #1976d2);
+            color: white;
+            padding: 50px 40px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .meta {
+            margin-top: 20px;
+            display: flex;
+            gap: 24px;
+            font-size: 0.9em;
+            opacity: 0.85;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 1.5em;
+            color: #0d47a1;
+            margin-bottom: 8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e3f2fd;
+        }
+        .section h3 {
+            font-size: 1.15em;
+            color: #555;
+            margin: 24px 0 12px 0;
+        }
+        .section h4 {
+            font-size: 1.02em;
+            color: #1976d2;
+            margin: 20px 0 8px 0;
+        }
+        .section p {
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.88em;
+        }
+        thead th {
+            background: #0d47a1;
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        thead th:first-child { border-radius: 8px 0 0 0; }
+        thead th:last-child { border-radius: 0 8px 0 0; }
+        tbody td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        tbody tr:hover { background: #f5f9ff; }
+        tbody tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+        tbody tr:last-child td:last-child { border-radius: 0 0 8px 0; }
+
+        .mermaid-wrapper {
+            background: #f5f9ff;
+            border: 1px solid #bbdefb;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .toc {
+            background: white;
+            border-radius: 12px;
+            padding: 28px 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .toc h2 { font-size: 1.3em; color: #333; margin-bottom: 14px; }
+        .toc ol { padding-left: 20px; }
+        .toc li { margin: 6px 0; }
+        .toc a { color: #0d47a1; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+
+        .note {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92em;
+            color: #555;
+        }
+
+        code {
+            background: #e3f2fd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.88em;
+            color: #0d47a1;
+        }
+
+        .pk { color: #d32f2f; font-weight: 700; }
+        .fk { color: #1565c0; font-weight: 700; }
+        .uk { color: #6a1b9a; font-weight: 700; }
+        .idx { color: #2e7d32; font-weight: 700; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.78em;
+            font-weight: 600;
+        }
+        .badge.pk { background: #ffebee; color: #d32f2f; }
+        .badge.fk { background: #e3f2fd; color: #1565c0; }
+        .badge.uk { background: #f3e5f5; color: #6a1b9a; }
+        .badge.nn { background: #e8f5e9; color: #2e7d32; }
+        .badge.auto { background: #fff3e0; color: #e65100; }
+
+        .legend {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 12px 0;
+            font-size: 0.85em;
+        }
+
+        .footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.85em;
+            margin-top: 40px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Naru - DB 설계서</h1>
+        <p>데이터베이스 스키마 및 ERD</p>
+        <div class="meta">
+            <span>버전: 1.0</span>
+            <span>작성일: 2026-04-15</span>
+            <span>작성자: haru</span>
+        </div>
+    </div>
+
+    <!-- TOC -->
+    <div class="toc">
+        <h2>목차</h2>
+        <ol>
+            <li><a href="#overview">데이터베이스 구조 개요</a></li>
+            <li><a href="#erd">전체 ERD</a></li>
+            <li><a href="#auth">naru_auth 스키마 (회원)</a></li>
+            <li><a href="#post">naru_post 스키마 (게시글)</a></li>
+            <li><a href="#social">naru_social 스키마 (소셜)</a></li>
+            <li><a href="#redis">Redis 키 설계</a></li>
+            <li><a href="#index">인덱스 전략</a></li>
+        </ol>
+    </div>
+
+    <!-- 1. 데이터베이스 구조 개요 -->
+    <div class="section" id="overview">
+        <h2>1. 데이터베이스 구조 개요</h2>
+
+        <table>
+            <thead>
+                <tr><th>DB</th><th>스키마/용도</th><th>접근 서비스</th><th>모놀리식 포트</th><th>MSA 포트</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>MariaDB</strong></td><td>naru_auth, naru_post, naru_social</td><td>Auth, Post, Social</td><td>516</td><td>530</td></tr>
+                <tr><td><strong>Redis</strong></td><td>피드 캐시, 알림, 세션, 토큰</td><td>Feed, Notification, Auth</td><td>517</td><td>531</td></tr>
+            </tbody>
+        </table>
+
+        <div class="legend">
+            <span><span class="badge pk">PK</span> Primary Key</span>
+            <span><span class="badge fk">FK</span> Foreign Key</span>
+            <span><span class="badge uk">UK</span> Unique</span>
+            <span><span class="badge nn">NN</span> Not Null</span>
+            <span><span class="badge auto">AI</span> Auto Increment</span>
+        </div>
+
+        <div class="note">
+            MSA에서 각 서비스는 자기 스키마에만 접근합니다. 스키마 간 JOIN은 사용하지 않으며, 다른 스키마 데이터가 필요하면 REST API로 요청합니다. 모놀리식에서도 이 규칙을 지키면 MSA 전환이 쉬워집니다.
+        </div>
+    </div>
+
+    <!-- 2. 전체 ERD -->
+    <div class="section" id="erd">
+        <h2>2. 전체 ERD</h2>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+erDiagram
+    %% naru_auth
+    users {
+        bigint id PK
+        varchar email UK
+        varchar password
+        varchar username UK
+        varchar nickname
+        varchar profile_image
+        text bio
+        varchar role
+        boolean is_active
+        datetime created_at
+        datetime updated_at
+    }
+
+    %% naru_post
+    posts {
+        bigint id PK
+        bigint user_id FK
+        text content
+        int like_count
+        int comment_count
+        datetime created_at
+        datetime updated_at
+    }
+
+    post_images {
+        bigint id PK
+        bigint post_id FK
+        varchar image_url
+        int sort_order
+        datetime created_at
+    }
+
+    comments {
+        bigint id PK
+        bigint post_id FK
+        bigint user_id FK
+        bigint parent_id FK
+        text content
+        datetime created_at
+        datetime updated_at
+    }
+
+    likes {
+        bigint id PK
+        bigint post_id FK
+        bigint user_id FK
+        datetime created_at
+    }
+
+    bookmarks {
+        bigint id PK
+        bigint post_id FK
+        bigint user_id FK
+        datetime created_at
+    }
+
+    hashtags {
+        bigint id PK
+        varchar name UK
+        int post_count
+    }
+
+    post_hashtags {
+        bigint id PK
+        bigint post_id FK
+        bigint hashtag_id FK
+    }
+
+    %% naru_social
+    follows {
+        bigint id PK
+        bigint follower_id FK
+        bigint following_id FK
+        datetime created_at
+    }
+
+    blocks {
+        bigint id PK
+        bigint blocker_id FK
+        bigint blocked_id FK
+        datetime created_at
+    }
+
+    %% Relations
+    users ||--o{ posts : "작성"
+    users ||--o{ comments : "작성"
+    users ||--o{ likes : "좋아요"
+    users ||--o{ bookmarks : "북마크"
+    users ||--o{ follows : "팔로워"
+    users ||--o{ follows : "팔로잉"
+    users ||--o{ blocks : "차단"
+
+    posts ||--o{ post_images : "포함"
+    posts ||--o{ comments : "포함"
+    posts ||--o{ likes : "포함"
+    posts ||--o{ bookmarks : "포함"
+    posts ||--o{ post_hashtags : "태그"
+
+    hashtags ||--o{ post_hashtags : "태그"
+
+    comments ||--o{ comments : "대댓글"
+            </pre>
+        </div>
+    </div>
+
+    <!-- 3. naru_auth -->
+    <div class="section" id="auth">
+        <h2>3. naru_auth 스키마 (회원)</h2>
+
+        <h3>3.1 users</h3>
+        <p>사용자 계정 정보를 저장합니다.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>사용자 고유 ID</td></tr>
+                <tr><td>email</td><td>VARCHAR(255)</td><td><span class="badge uk">UK</span> <span class="badge nn">NN</span></td><td>로그인 이메일</td></tr>
+                <tr><td>password</td><td>VARCHAR(255)</td><td><span class="badge nn">NN</span></td><td>BCrypt 해싱된 비밀번호</td></tr>
+                <tr><td>username</td><td>VARCHAR(30)</td><td><span class="badge uk">UK</span> <span class="badge nn">NN</span></td><td>사용자명 (영문, 숫자, _ 만 허용)</td></tr>
+                <tr><td>nickname</td><td>VARCHAR(50)</td><td><span class="badge nn">NN</span></td><td>표시 이름 (한글 가능)</td></tr>
+                <tr><td>profile_image</td><td>VARCHAR(500)</td><td></td><td>프로필 이미지 URL (S3)</td></tr>
+                <tr><td>bio</td><td>TEXT</td><td></td><td>자기소개 (최대 150자)</td></tr>
+                <tr><td>role</td><td>VARCHAR(20)</td><td><span class="badge nn">NN</span></td><td>ROLE_USER, ROLE_ADMIN</td></tr>
+                <tr><td>is_active</td><td>BOOLEAN</td><td><span class="badge nn">NN</span></td><td>활성 상태 (탈퇴 시 false)</td></tr>
+                <tr><td>created_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>가입일시</td></tr>
+                <tr><td>updated_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>수정일시</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 4. naru_post -->
+    <div class="section" id="post">
+        <h2>4. naru_post 스키마 (게시글)</h2>
+
+        <h3>4.1 posts</h3>
+        <p>게시글 정보를 저장합니다.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>게시글 고유 ID</td></tr>
+                <tr><td>user_id</td><td>BIGINT</td><td><span class="badge nn">NN</span></td><td>작성자 ID (users.id 참조)</td></tr>
+                <tr><td>content</td><td>TEXT</td><td></td><td>게시글 본문 (최대 2200자)</td></tr>
+                <tr><td>like_count</td><td>INT</td><td><span class="badge nn">NN</span></td><td>좋아요 수 (반정규화)</td></tr>
+                <tr><td>comment_count</td><td>INT</td><td><span class="badge nn">NN</span></td><td>댓글 수 (반정규화)</td></tr>
+                <tr><td>created_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>작성일시</td></tr>
+                <tr><td>updated_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>수정일시</td></tr>
+            </tbody>
+        </table>
+        <div class="note">
+            <strong>like_count, comment_count는 반정규화 컬럼</strong>입니다. 피드에서 게시글 목록을 조회할 때마다 COUNT 쿼리를 날리면 성능이 떨어지므로, 좋아요/댓글 등록 시 이 값을 함께 갱신합니다.
+        </div>
+
+        <h3>4.2 post_images</h3>
+        <p>게시글에 첨부된 이미지 정보를 저장합니다. 게시글당 최대 5장.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>이미지 고유 ID</td></tr>
+                <tr><td>post_id</td><td>BIGINT</td><td><span class="badge fk">FK</span> <span class="badge nn">NN</span></td><td>게시글 ID (posts.id)</td></tr>
+                <tr><td>image_url</td><td>VARCHAR(500)</td><td><span class="badge nn">NN</span></td><td>S3 이미지 URL</td></tr>
+                <tr><td>sort_order</td><td>INT</td><td><span class="badge nn">NN</span></td><td>이미지 순서 (0부터 시작)</td></tr>
+                <tr><td>created_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>업로드일시</td></tr>
+            </tbody>
+        </table>
+
+        <h3>4.3 comments</h3>
+        <p>댓글 및 대댓글을 저장합니다. 셀프 참조로 대댓글 구현.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>댓글 고유 ID</td></tr>
+                <tr><td>post_id</td><td>BIGINT</td><td><span class="badge fk">FK</span> <span class="badge nn">NN</span></td><td>게시글 ID (posts.id)</td></tr>
+                <tr><td>user_id</td><td>BIGINT</td><td><span class="badge nn">NN</span></td><td>작성자 ID (users.id 참조)</td></tr>
+                <tr><td>parent_id</td><td>BIGINT</td><td><span class="badge fk">FK</span></td><td>부모 댓글 ID (NULL이면 일반 댓글)</td></tr>
+                <tr><td>content</td><td>TEXT</td><td><span class="badge nn">NN</span></td><td>댓글 내용</td></tr>
+                <tr><td>created_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>작성일시</td></tr>
+                <tr><td>updated_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>수정일시</td></tr>
+            </tbody>
+        </table>
+
+        <h3>4.4 likes</h3>
+        <p>게시글 좋아요 정보를 저장합니다.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>좋아요 고유 ID</td></tr>
+                <tr><td>post_id</td><td>BIGINT</td><td><span class="badge fk">FK</span> <span class="badge nn">NN</span></td><td>게시글 ID (posts.id)</td></tr>
+                <tr><td>user_id</td><td>BIGINT</td><td><span class="badge nn">NN</span></td><td>사용자 ID (users.id 참조)</td></tr>
+                <tr><td>created_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>좋아요 일시</td></tr>
+            </tbody>
+        </table>
+        <div class="note">
+            <code>post_id + user_id</code>에 <strong>UNIQUE 복합 인덱스</strong>를 설정하여 한 사용자가 같은 게시글에 중복 좋아요하는 것을 방지합니다.
+        </div>
+
+        <h3>4.5 bookmarks</h3>
+        <p>게시글 북마크(저장) 정보를 저장합니다.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>북마크 고유 ID</td></tr>
+                <tr><td>post_id</td><td>BIGINT</td><td><span class="badge fk">FK</span> <span class="badge nn">NN</span></td><td>게시글 ID (posts.id)</td></tr>
+                <tr><td>user_id</td><td>BIGINT</td><td><span class="badge nn">NN</span></td><td>사용자 ID (users.id 참조)</td></tr>
+                <tr><td>created_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>북마크 일시</td></tr>
+            </tbody>
+        </table>
+
+        <h3>4.6 hashtags</h3>
+        <p>해시태그 마스터 테이블입니다.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>해시태그 고유 ID</td></tr>
+                <tr><td>name</td><td>VARCHAR(100)</td><td><span class="badge uk">UK</span> <span class="badge nn">NN</span></td><td>해시태그 이름 (# 제외)</td></tr>
+                <tr><td>post_count</td><td>INT</td><td><span class="badge nn">NN</span></td><td>사용 게시글 수 (반정규화)</td></tr>
+            </tbody>
+        </table>
+
+        <h3>4.7 post_hashtags</h3>
+        <p>게시글-해시태그 다대다 관계 매핑 테이블입니다.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>매핑 고유 ID</td></tr>
+                <tr><td>post_id</td><td>BIGINT</td><td><span class="badge fk">FK</span> <span class="badge nn">NN</span></td><td>게시글 ID (posts.id)</td></tr>
+                <tr><td>hashtag_id</td><td>BIGINT</td><td><span class="badge fk">FK</span> <span class="badge nn">NN</span></td><td>해시태그 ID (hashtags.id)</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 5. naru_social -->
+    <div class="section" id="social">
+        <h2>5. naru_social 스키마 (소셜)</h2>
+
+        <h3>5.1 follows</h3>
+        <p>팔로우 관계를 저장합니다.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>팔로우 고유 ID</td></tr>
+                <tr><td>follower_id</td><td>BIGINT</td><td><span class="badge nn">NN</span></td><td>팔로우 하는 사용자 ID</td></tr>
+                <tr><td>following_id</td><td>BIGINT</td><td><span class="badge nn">NN</span></td><td>팔로우 당하는 사용자 ID</td></tr>
+                <tr><td>created_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>팔로우 일시</td></tr>
+            </tbody>
+        </table>
+        <div class="note">
+            <code>follower_id + following_id</code>에 <strong>UNIQUE 복합 인덱스</strong>를 설정하여 중복 팔로우를 방지합니다. 자기 자신 팔로우는 애플리케이션 레벨에서 검증합니다.
+        </div>
+
+        <h3>5.2 blocks</h3>
+        <p>사용자 차단 정보를 저장합니다.</p>
+        <table>
+            <thead>
+                <tr><th>컬럼</th><th>타입</th><th>제약조건</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>id</td><td>BIGINT</td><td><span class="badge pk">PK</span> <span class="badge auto">AI</span></td><td>차단 고유 ID</td></tr>
+                <tr><td>blocker_id</td><td>BIGINT</td><td><span class="badge nn">NN</span></td><td>차단하는 사용자 ID</td></tr>
+                <tr><td>blocked_id</td><td>BIGINT</td><td><span class="badge nn">NN</span></td><td>차단당하는 사용자 ID</td></tr>
+                <tr><td>created_at</td><td>DATETIME</td><td><span class="badge nn">NN</span></td><td>차단 일시</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 6. Redis 키 설계 -->
+    <div class="section" id="redis">
+        <h2>6. Redis 키 설계</h2>
+        <p>Redis는 피드 캐시, 알림, 세션/토큰 관리에 사용됩니다.</p>
+
+        <h3>6.1 피드 캐시</h3>
+        <table>
+            <thead>
+                <tr><th>키 패턴</th><th>타입</th><th>TTL</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>feed:{userId}</code></td>
+                    <td>Sorted Set</td>
+                    <td>24시간</td>
+                    <td>유저별 홈 피드. score = 게시글 작성시간(timestamp), value = 게시글 ID</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="note">
+            <strong>Sorted Set을 사용하는 이유:</strong> score(게시글 작성시간)로 자동 정렬되어 최신순 피드를 O(log N)으로 조회할 수 있습니다. <code>ZREVRANGEBYSCORE</code> 명령으로 커서 기반 페이지네이션이 가능합니다.
+        </div>
+
+        <h3>6.2 알림</h3>
+        <table>
+            <thead>
+                <tr><th>키 패턴</th><th>타입</th><th>TTL</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>notification:{userId}</code></td>
+                    <td>List</td>
+                    <td>7일</td>
+                    <td>유저별 알림 목록. JSON 직렬화하여 저장</td>
+                </tr>
+                <tr>
+                    <td><code>notification:unread:{userId}</code></td>
+                    <td>String (숫자)</td>
+                    <td>7일</td>
+                    <td>읽지 않은 알림 수. 알림 아이콘 뱃지에 사용</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>6.3 알림 데이터 구조 (JSON)</h3>
+        <table>
+            <thead>
+                <tr><th>필드</th><th>타입</th><th>설명</th><th>예시</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>type</td><td>String</td><td>알림 종류</td><td>LIKE, COMMENT, FOLLOW</td></tr>
+                <tr><td>actorId</td><td>Long</td><td>행위자 ID</td><td>42</td></tr>
+                <tr><td>actorName</td><td>String</td><td>행위자 닉네임</td><td>"haru"</td></tr>
+                <tr><td>postId</td><td>Long</td><td>관련 게시글 ID (FOLLOW는 null)</td><td>157</td></tr>
+                <tr><td>message</td><td>String</td><td>알림 메시지</td><td>"haru님이 좋아요를 눌렀습니다"</td></tr>
+                <tr><td>isRead</td><td>Boolean</td><td>읽음 여부</td><td>false</td></tr>
+                <tr><td>createdAt</td><td>Long</td><td>알림 생성 시간 (timestamp)</td><td>1744675200000</td></tr>
+            </tbody>
+        </table>
+
+        <h3>6.4 세션 / 토큰</h3>
+        <table>
+            <thead>
+                <tr><th>키 패턴</th><th>타입</th><th>TTL</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>token:blacklist:{jti}</code></td>
+                    <td>String</td>
+                    <td>Access Token 남은 만료시간</td>
+                    <td>로그아웃된 토큰. 존재하면 해당 토큰 거부</td>
+                </tr>
+                <tr>
+                    <td><code>refresh:{userId}</code></td>
+                    <td>String</td>
+                    <td>14일</td>
+                    <td>Refresh Token 저장. 재발급 및 단일 세션 관리</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 7. 인덱스 전략 -->
+    <div class="section" id="index">
+        <h2>7. 인덱스 전략</h2>
+
+        <h3>7.1 naru_auth</h3>
+        <table>
+            <thead>
+                <tr><th>테이블</th><th>인덱스</th><th>타입</th><th>용도</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>users</td><td>email</td><td>UNIQUE</td><td>로그인 시 이메일 조회</td></tr>
+                <tr><td>users</td><td>username</td><td>UNIQUE</td><td>프로필 URL, 사용자 검색</td></tr>
+            </tbody>
+        </table>
+
+        <h3>7.2 naru_post</h3>
+        <table>
+            <thead>
+                <tr><th>테이블</th><th>인덱스</th><th>타입</th><th>용도</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>posts</td><td>user_id, created_at DESC</td><td>복합</td><td>사용자 프로필 게시글 목록</td></tr>
+                <tr><td>posts</td><td>created_at DESC</td><td>단일</td><td>최신 게시글 조회 (탐색 페이지)</td></tr>
+                <tr><td>post_images</td><td>post_id, sort_order</td><td>복합</td><td>게시글 이미지 순서 조회</td></tr>
+                <tr><td>comments</td><td>post_id, created_at</td><td>복합</td><td>게시글 댓글 목록</td></tr>
+                <tr><td>comments</td><td>parent_id</td><td>단일</td><td>대댓글 조회</td></tr>
+                <tr><td>likes</td><td>post_id, user_id</td><td>UNIQUE 복합</td><td>중복 좋아요 방지 + 좋아요 여부 조회</td></tr>
+                <tr><td>bookmarks</td><td>user_id, created_at DESC</td><td>복합</td><td>북마크 목록</td></tr>
+                <tr><td>bookmarks</td><td>post_id, user_id</td><td>UNIQUE 복합</td><td>중복 북마크 방지</td></tr>
+                <tr><td>hashtags</td><td>name</td><td>UNIQUE</td><td>해시태그 검색, 중복 방지</td></tr>
+                <tr><td>post_hashtags</td><td>post_id, hashtag_id</td><td>UNIQUE 복합</td><td>중복 태그 방지</td></tr>
+                <tr><td>post_hashtags</td><td>hashtag_id</td><td>단일</td><td>해시태그별 게시글 조회</td></tr>
+            </tbody>
+        </table>
+
+        <h3>7.3 naru_social</h3>
+        <table>
+            <thead>
+                <tr><th>테이블</th><th>인덱스</th><th>타입</th><th>용도</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>follows</td><td>follower_id, following_id</td><td>UNIQUE 복합</td><td>중복 팔로우 방지 + 팔로우 여부 조회</td></tr>
+                <tr><td>follows</td><td>following_id</td><td>단일</td><td>팔로워 목록 조회</td></tr>
+                <tr><td>blocks</td><td>blocker_id, blocked_id</td><td>UNIQUE 복합</td><td>중복 차단 방지 + 차단 여부 조회</td></tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            <strong>인덱스 설계 원칙:</strong> 실제 쿼리 패턴에 맞춰 인덱스를 설정합니다. 모든 컬럼에 무작정 인덱스를 걸면 INSERT/UPDATE 성능이 저하됩니다. 개발 중 슬로우 쿼리가 발견되면 EXPLAIN으로 분석 후 인덱스를 추가합니다.
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Naru Project &copy; 2026 | DB 설계서 v1.0</p>
+    </div>
+
+</div>
+</body>
+</html>

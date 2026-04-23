@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naru - 인프라 구성도</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });</script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.7;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+        .header {
+            background: linear-gradient(135deg, #4a148c, #7b1fa2);
+            color: white;
+            padding: 50px 40px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .meta {
+            margin-top: 20px;
+            display: flex;
+            gap: 24px;
+            font-size: 0.9em;
+            opacity: 0.85;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 1.5em;
+            color: #4a148c;
+            margin-bottom: 8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f3e5f5;
+        }
+        .section h3 {
+            font-size: 1.15em;
+            color: #555;
+            margin: 24px 0 12px 0;
+        }
+        .section p {
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.88em;
+        }
+        thead th {
+            background: #4a148c;
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        thead th:first-child { border-radius: 8px 0 0 0; }
+        thead th:last-child { border-radius: 0 8px 0 0; }
+        tbody td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        tbody tr:hover { background: #faf5ff; }
+        tbody tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+        tbody tr:last-child td:last-child { border-radius: 0 0 8px 0; }
+
+        .mermaid-wrapper {
+            background: #faf5ff;
+            border: 1px solid #e1bee7;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .toc {
+            background: white;
+            border-radius: 12px;
+            padding: 28px 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .toc h2 { font-size: 1.3em; color: #333; margin-bottom: 14px; }
+        .toc ol { padding-left: 20px; }
+        .toc li { margin: 6px 0; }
+        .toc a { color: #4a148c; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+
+        .note {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92em;
+            color: #555;
+        }
+
+        .compare {
+            background: #f0f4ff;
+            border-left: 4px solid #6366f1;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92em;
+            color: #555;
+        }
+
+        code {
+            background: #f3e5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.88em;
+            color: #4a148c;
+        }
+
+        pre {
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.82em;
+            line-height: 1.5;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+        pre .key { color: #9cdcfe; }
+        pre .str { color: #ce9178; }
+        pre .comment { color: #6a9955; }
+
+        .footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.85em;
+            margin-top: 40px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Naru - 인프라 구성도</h1>
+        <p>서버 환경, Docker 구성, CI/CD, 모니터링</p>
+        <div class="meta">
+            <span>버전: 1.0</span>
+            <span>작성일: 2026-04-16</span>
+            <span>작성자: haru</span>
+        </div>
+    </div>
+
+    <!-- TOC -->
+    <div class="toc">
+        <h2>목차</h2>
+        <ol>
+            <li><a href="#server">서버 환경</a></li>
+            <li><a href="#mono-infra">모놀리식 인프라 구성</a></li>
+            <li><a href="#msa-infra">MSA 인프라 구성</a></li>
+            <li><a href="#network">Docker 네트워크</a></li>
+            <li><a href="#volume">볼륨 및 데이터 영속성</a></li>
+            <li><a href="#nginx">Nginx 설정</a></li>
+            <li><a href="#cicd">CI/CD 파이프라인</a></li>
+            <li><a href="#monitoring">모니터링 (MSA)</a></li>
+        </ol>
+    </div>
+
+    <!-- 1. 서버 환경 -->
+    <div class="section" id="server">
+        <h2>1. 서버 환경</h2>
+        <p>개발/운영 모두 동일한 물리 서버(Mac)에서 Docker 기반으로 운영합니다.</p>
+
+        <table>
+            <thead>
+                <tr><th>항목</th><th>사양</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>OS</strong></td><td>macOS (Darwin)</td></tr>
+                <tr><td><strong>Docker</strong></td><td>Docker Desktop for Mac</td></tr>
+                <tr><td><strong>도메인</strong></td><td>자체 도메인 (추후 설정)</td></tr>
+                <tr><td><strong>HTTPS</strong></td><td>Let's Encrypt SSL (Nginx에서 처리)</td></tr>
+                <tr><td><strong>컨테이너 관리</strong></td><td>Docker Compose</td></tr>
+            </tbody>
+        </table>
+
+        <h3>포트 할당 전체 요약</h3>
+        <table>
+            <thead>
+                <tr><th>범위</th><th>용도</th><th>컨테이너 수</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>514 ~ 519</strong></td><td>모놀리식 (Phase 1)</td><td>6개</td></tr>
+                <tr><td><strong>520 ~ 537</strong></td><td>MSA (Phase 2)</td><td>18개</td></tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            두 환경을 동시에 띄울 수 있어, 모놀리식과 MSA의 동작을 비교하며 학습할 수 있습니다.
+        </div>
+    </div>
+
+    <!-- 2. 모놀리식 인프라 구성 -->
+    <div class="section" id="mono-infra">
+        <h2>2. 모놀리식 인프라 구성</h2>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph TB
+    Internet["Internet\n(브라우저)"]
+
+    subgraph Server["서버 (Mac)"]
+        subgraph DockerMono["Docker Compose (모놀리식)"]
+            Nginx["Nginx\n(:80/:443)"]
+            Frontend["Frontend\nNext.js\n(:514→3000)"]
+            Backend["Backend\nSpring Boot\n(:515→8080)"]
+            MariaDB[("MariaDB\n(:516→3306)")]
+            Redis[("Redis\n(:517→6379)")]
+            MinIO["MinIO\n(:518→9000)\n(:519→9001)"]
+        end
+    end
+
+    Internet --> Nginx
+    Nginx -->|"/"| Frontend
+    Nginx -->|"/api"| Backend
+    Backend --> MariaDB
+    Backend --> Redis
+    Backend --> MinIO
+
+    style Internet fill:#607d8b,color:#fff,stroke:none
+    style Server fill:#f5f5f5,stroke:#9e9e9e
+    style DockerMono fill:#fef9f2,stroke:#e67e22
+    style Nginx fill:#009639,color:#fff,stroke:none
+    style Frontend fill:#4a90d9,color:#fff,stroke:none
+    style Backend fill:#e67e22,color:#fff,stroke:none
+    style MariaDB fill:#003545,color:#fff,stroke:none
+    style Redis fill:#dc382d,color:#fff,stroke:none
+    style MinIO fill:#c72c48,color:#fff,stroke:none
+            </pre>
+        </div>
+
+        <h3>컨테이너 상세</h3>
+        <table>
+            <thead>
+                <tr><th>컨테이너</th><th>이미지</th><th>외부 포트</th><th>내부 포트</th><th>리소스 제한</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>naru-frontend</td><td>자체 빌드</td><td>514</td><td>3000</td><td>512MB</td></tr>
+                <tr><td>naru-backend</td><td>자체 빌드</td><td>515</td><td>8080</td><td>1GB</td></tr>
+                <tr><td>naru-mariadb</td><td>mariadb:11</td><td>516</td><td>3306</td><td>1GB</td></tr>
+                <tr><td>naru-redis</td><td>redis:7-alpine</td><td>517</td><td>6379</td><td>256MB</td></tr>
+                <tr><td>naru-minio</td><td>minio/minio</td><td>518, 519</td><td>9000, 9001</td><td>512MB</td></tr>
+                <tr><td>naru-nginx</td><td>nginx:alpine</td><td>80, 443</td><td>80, 443</td><td>128MB</td></tr>
+            </tbody>
+        </table>
+        <div class="note">총 메모리 약 <strong>3.4GB</strong>. RAM 8GB 이상이면 무리 없이 운영 가능합니다.</div>
+    </div>
+
+    <!-- 3. MSA 인프라 구성 -->
+    <div class="section" id="msa-infra">
+        <h2>3. MSA 인프라 구성</h2>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph TB
+    Internet["Internet\n(브라우저)"]
+
+    subgraph Server["서버 (Mac)"]
+        subgraph DockerMSA["Docker Compose (MSA)"]
+            Nginx2["Nginx\n(:80/:443)"]
+
+            subgraph Infra["인프라 서비스"]
+                Gateway["API Gateway\n(:521→8080)"]
+                Eureka["Eureka\n(:522→8761)"]
+                Config["Config Server\n(:523→8888)"]
+            end
+
+            subgraph Services["비즈니스 서비스"]
+                Auth["Auth\n(:524)"]
+                Post["Post\n(:525)"]
+                Feed["Feed\n(:526)"]
+                Social["Social\n(:527)"]
+                Search["Search\n(:528)"]
+                Noti["Notification\n(:529)"]
+            end
+
+            subgraph Data["데이터 레이어"]
+                MariaDB2[("MariaDB\n(:530)")]
+                Redis2[("Redis\n(:531)")]
+                ES[("Elasticsearch\n(:532)")]
+                MinIO2["MinIO\n(:535/:536)"]
+            end
+
+            subgraph Messaging["메시징"]
+                Kafka["Kafka\n(:533)"]
+                Zookeeper["Zookeeper\n(:534)"]
+            end
+
+            subgraph Monitor["모니터링"]
+                Zipkin["Zipkin\n(:537)"]
+            end
+
+            Frontend2["Frontend\nNext.js\n(:520)"]
+        end
+    end
+
+    Internet --> Nginx2
+    Nginx2 -->|"/"| Frontend2
+    Nginx2 -->|"/api"| Gateway
+    Gateway --> Eureka
+    Gateway --> Auth & Post & Feed & Social & Search & Noti
+
+    Auth & Post & Social --> MariaDB2
+    Feed & Noti --> Redis2
+    Search --> ES
+    Post --> MinIO2
+
+    Auth & Post & Social -.-> Kafka
+    Kafka -.-> Feed & Search & Noti
+    Zookeeper --- Kafka
+
+    Auth & Post & Feed & Social & Search & Noti -.-> Zipkin
+
+    style Internet fill:#607d8b,color:#fff,stroke:none
+    style Server fill:#f5f5f5,stroke:#9e9e9e
+    style DockerMSA fill:#ede9fe,stroke:#6366f1
+    style Infra fill:#e8eaf6,stroke:#3f51b5
+    style Services fill:#e8f5e9,stroke:#4caf50
+    style Data fill:#fff3e0,stroke:#ff9800
+    style Messaging fill:#fce4ec,stroke:#e91e63
+    style Monitor fill:#e0f7fa,stroke:#00bcd4
+    style Nginx2 fill:#009639,color:#fff,stroke:none
+    style Frontend2 fill:#4a90d9,color:#fff,stroke:none
+    style Gateway fill:#6366f1,color:#fff,stroke:none
+    style Eureka fill:#6366f1,color:#fff,stroke:none
+    style Config fill:#6366f1,color:#fff,stroke:none
+    style Auth fill:#8b5cf6,color:#fff,stroke:none
+    style Post fill:#8b5cf6,color:#fff,stroke:none
+    style Feed fill:#8b5cf6,color:#fff,stroke:none
+    style Social fill:#8b5cf6,color:#fff,stroke:none
+    style Search fill:#8b5cf6,color:#fff,stroke:none
+    style Noti fill:#8b5cf6,color:#fff,stroke:none
+    style MariaDB2 fill:#003545,color:#fff,stroke:none
+    style Redis2 fill:#dc382d,color:#fff,stroke:none
+    style ES fill:#fed10a,color:#333,stroke:none
+    style MinIO2 fill:#c72c48,color:#fff,stroke:none
+    style Kafka fill:#231f20,color:#fff,stroke:none
+    style Zookeeper fill:#231f20,color:#fff,stroke:none
+    style Zipkin fill:#f57c00,color:#fff,stroke:none
+            </pre>
+        </div>
+
+        <h3>컨테이너 상세</h3>
+        <table>
+            <thead>
+                <tr><th>컨테이너</th><th>이미지</th><th>외부 포트</th><th>내부 포트</th><th>리소스 제한</th></tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="5" style="background:#e8eaf6;font-weight:700;">인프라 서비스</td></tr>
+                <tr><td>naru-nginx</td><td>nginx:alpine</td><td>80, 443</td><td>80, 443</td><td>128MB</td></tr>
+                <tr><td>naru-gateway</td><td>자체 빌드</td><td>521</td><td>8080</td><td>512MB</td></tr>
+                <tr><td>naru-eureka</td><td>자체 빌드</td><td>522</td><td>8761</td><td>512MB</td></tr>
+                <tr><td>naru-config</td><td>자체 빌드</td><td>523</td><td>8888</td><td>256MB</td></tr>
+                <tr><td colspan="5" style="background:#e8f5e9;font-weight:700;">비즈니스 서비스</td></tr>
+                <tr><td>naru-auth</td><td>자체 빌드</td><td>524</td><td>8081</td><td>512MB</td></tr>
+                <tr><td>naru-post</td><td>자체 빌드</td><td>525</td><td>8082</td><td>512MB</td></tr>
+                <tr><td>naru-feed</td><td>자체 빌드</td><td>526</td><td>8083</td><td>512MB</td></tr>
+                <tr><td>naru-social</td><td>자체 빌드</td><td>527</td><td>8084</td><td>512MB</td></tr>
+                <tr><td>naru-search</td><td>자체 빌드</td><td>528</td><td>8085</td><td>512MB</td></tr>
+                <tr><td>naru-notification</td><td>자체 빌드</td><td>529</td><td>8086</td><td>512MB</td></tr>
+                <tr><td colspan="5" style="background:#fff3e0;font-weight:700;">데이터 레이어</td></tr>
+                <tr><td>naru-mariadb</td><td>mariadb:11</td><td>530</td><td>3306</td><td>1GB</td></tr>
+                <tr><td>naru-redis</td><td>redis:7-alpine</td><td>531</td><td>6379</td><td>256MB</td></tr>
+                <tr><td>naru-elasticsearch</td><td>elasticsearch:8.x</td><td>532</td><td>9200</td><td>2GB</td></tr>
+                <tr><td>naru-minio</td><td>minio/minio</td><td>535, 536</td><td>9000, 9001</td><td>512MB</td></tr>
+                <tr><td colspan="5" style="background:#fce4ec;font-weight:700;">메시징</td></tr>
+                <tr><td>naru-kafka</td><td>confluentinc/cp-kafka</td><td>533</td><td>9092</td><td>1GB</td></tr>
+                <tr><td>naru-zookeeper</td><td>confluentinc/cp-zookeeper</td><td>534</td><td>2181</td><td>256MB</td></tr>
+                <tr><td colspan="5" style="background:#e0f7fa;font-weight:700;">모니터링</td></tr>
+                <tr><td>naru-zipkin</td><td>openzipkin/zipkin</td><td>537</td><td>9411</td><td>256MB</td></tr>
+                <tr><td colspan="5" style="background:#e3f2fd;font-weight:700;">프론트엔드</td></tr>
+                <tr><td>naru-frontend</td><td>자체 빌드</td><td>520</td><td>3000</td><td>512MB</td></tr>
+            </tbody>
+        </table>
+        <div class="note">총 메모리 약 <strong>10GB</strong>. RAM 16GB 이상을 권장합니다. 개발 시 전체를 동시에 띄우지 않고, 작업 중인 서비스 위주로 실행하세요.</div>
+    </div>
+
+    <!-- 4. Docker 네트워크 -->
+    <div class="section" id="network">
+        <h2>4. Docker 네트워크</h2>
+
+        <h3>4.1 모놀리식</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph LR
+    subgraph naru-mono-net["naru-mono-net (bridge)"]
+        N1["naru-nginx"]
+        F1["naru-frontend"]
+        B1["naru-backend"]
+        M1["naru-mariadb"]
+        R1["naru-redis"]
+        S1["naru-minio"]
+    end
+
+    style naru-mono-net fill:#fef9f2,stroke:#e67e22
+            </pre>
+        </div>
+        <p>모놀리식은 하나의 bridge 네트워크에 모든 컨테이너가 속합니다. 컨테이너 간 통신은 <strong>컨테이너 이름</strong>으로 합니다. (예: <code>naru-mariadb:3306</code>)</p>
+
+        <h3>4.2 MSA</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph TB
+    subgraph naru-msa-net["naru-msa-net (bridge)"]
+        direction LR
+        subgraph front["프론트 계층"]
+            NX["naru-nginx"]
+            FE["naru-frontend"]
+        end
+        subgraph app["애플리케이션 계층"]
+            GW["naru-gateway"]
+            EU["naru-eureka"]
+            CF["naru-config"]
+            AU["naru-auth"]
+            PO["naru-post"]
+            FD["naru-feed"]
+            SO["naru-social"]
+            SR["naru-search"]
+            NO["naru-notification"]
+        end
+        subgraph data["데이터 계층"]
+            DB["naru-mariadb"]
+            RD["naru-redis"]
+            ES["naru-elasticsearch"]
+            MN["naru-minio"]
+            KF["naru-kafka"]
+            ZK["naru-zookeeper"]
+            ZP["naru-zipkin"]
+        end
+    end
+
+    style naru-msa-net fill:#ede9fe,stroke:#6366f1
+    style front fill:#e3f2fd,stroke:#42a5f5
+    style app fill:#e8f5e9,stroke:#66bb6a
+    style data fill:#fff3e0,stroke:#ffa726
+            </pre>
+        </div>
+        <p>MSA도 단일 bridge 네트워크를 사용합니다. 서비스 간 통신은 컨테이너 이름으로 하며, 외부에서는 Nginx → Gateway를 통해서만 접근합니다.</p>
+
+        <div class="note">
+            <strong>외부 노출 정책:</strong> 운영 환경에서는 Nginx(80/443)만 외부에 노출하고, 나머지 컨테이너의 외부 포트 매핑은 제거합니다. 개발 시에는 디버깅 편의를 위해 모두 매핑합니다.
+        </div>
+    </div>
+
+    <!-- 5. 볼륨 및 데이터 영속성 -->
+    <div class="section" id="volume">
+        <h2>5. 볼륨 및 데이터 영속성</h2>
+
+        <h3>5.1 모놀리식</h3>
+        <table>
+            <thead>
+                <tr><th>컨테이너</th><th>볼륨 이름</th><th>컨테이너 경로</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>naru-mariadb</td><td>naru-mono-mariadb-data</td><td>/var/lib/mysql</td><td>DB 데이터 영속화</td></tr>
+                <tr><td>naru-redis</td><td>naru-mono-redis-data</td><td>/data</td><td>Redis AOF 데이터</td></tr>
+                <tr><td>naru-minio</td><td>naru-mono-minio-data</td><td>/data</td><td>이미지 파일 저장</td></tr>
+                <tr><td>naru-nginx</td><td>./nginx/conf.d</td><td>/etc/nginx/conf.d</td><td>Nginx 설정 (바인드 마운트)</td></tr>
+                <tr><td>naru-nginx</td><td>./nginx/ssl</td><td>/etc/nginx/ssl</td><td>SSL 인증서 (바인드 마운트)</td></tr>
+            </tbody>
+        </table>
+
+        <h3>5.2 MSA</h3>
+        <table>
+            <thead>
+                <tr><th>컨테이너</th><th>볼륨 이름</th><th>컨테이너 경로</th><th>설명</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>naru-mariadb</td><td>naru-msa-mariadb-data</td><td>/var/lib/mysql</td><td>DB 데이터 영속화</td></tr>
+                <tr><td>naru-redis</td><td>naru-msa-redis-data</td><td>/data</td><td>Redis AOF 데이터</td></tr>
+                <tr><td>naru-elasticsearch</td><td>naru-msa-es-data</td><td>/usr/share/elasticsearch/data</td><td>검색 인덱스 데이터</td></tr>
+                <tr><td>naru-minio</td><td>naru-msa-minio-data</td><td>/data</td><td>이미지 파일 저장</td></tr>
+                <tr><td>naru-kafka</td><td>naru-msa-kafka-data</td><td>/var/lib/kafka/data</td><td>Kafka 메시지 로그</td></tr>
+                <tr><td>naru-nginx</td><td>./nginx/conf.d</td><td>/etc/nginx/conf.d</td><td>Nginx 설정</td></tr>
+                <tr><td>naru-nginx</td><td>./nginx/ssl</td><td>/etc/nginx/ssl</td><td>SSL 인증서</td></tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            모놀리식과 MSA의 볼륨 이름을 다르게 지정하여 데이터가 섞이지 않도록 합니다.
+        </div>
+    </div>
+
+    <!-- 6. Nginx 설정 -->
+    <div class="section" id="nginx">
+        <h2>6. Nginx 설정</h2>
+
+        <h3>6.1 모놀리식</h3>
+<pre>
+<span class="comment"># nginx/conf.d/default.conf (모놀리식)</span>
+
+server {
+    listen 80;
+    server_name naru.example.com;
+    <span class="comment"># HTTPS 리다이렉트</span>
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name naru.example.com;
+
+    ssl_certificate     /etc/nginx/ssl/fullchain.pem;
+    ssl_certificate_key /etc/nginx/ssl/privkey.pem;
+
+    client_max_body_size 10M;  <span class="comment"># 이미지 업로드 제한</span>
+
+    <span class="comment"># API 요청 → Backend</span>
+    location /api/ {
+        proxy_pass http://naru-backend:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    <span class="comment"># SSE 알림 (긴 연결 유지)</span>
+    location /api/notifications/subscribe {
+        proxy_pass http://naru-backend:8080;
+        proxy_set_header Connection '';
+        proxy_http_version 1.1;
+        chunked_transfer_encoding off;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+    }
+
+    <span class="comment"># 프론트엔드</span>
+    location / {
+        proxy_pass http://naru-frontend:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+</pre>
+
+        <h3>6.2 MSA</h3>
+<pre>
+<span class="comment"># nginx/conf.d/default.conf (MSA)</span>
+
+server {
+    listen 80;
+    server_name naru.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name naru.example.com;
+
+    ssl_certificate     /etc/nginx/ssl/fullchain.pem;
+    ssl_certificate_key /etc/nginx/ssl/privkey.pem;
+
+    client_max_body_size 10M;
+
+    <span class="comment"># API 요청 → API Gateway</span>
+    location /api/ {
+        proxy_pass http://naru-gateway:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    <span class="comment"># SSE 알림 → API Gateway → Notification Service</span>
+    location /api/notifications/subscribe {
+        proxy_pass http://naru-gateway:8080;
+        proxy_set_header Connection '';
+        proxy_http_version 1.1;
+        chunked_transfer_encoding off;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+    }
+
+    <span class="comment"># 프론트엔드</span>
+    location / {
+        proxy_pass http://naru-frontend:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+</pre>
+
+        <div class="compare">
+            <strong>차이점:</strong> 모놀리식은 <code>proxy_pass http://naru-backend:8080</code>, MSA는 <code>proxy_pass http://naru-gateway:8080</code>. 이것만 다르고 나머지 설정은 동일합니다.
+        </div>
+    </div>
+
+    <!-- 7. CI/CD 파이프라인 -->
+    <div class="section" id="cicd">
+        <h2>7. CI/CD 파이프라인</h2>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph LR
+    Push["Git Push"]
+    GHA["GitHub Actions"]
+    Build["빌드 & 테스트"]
+    Docker["Docker 이미지\n빌드 & Push"]
+    Hub["Docker Hub"]
+    Deploy["서버에서\ndocker compose pull\n& restart"]
+
+    Push --> GHA --> Build --> Docker --> Hub --> Deploy
+
+    style Push fill:#333,color:#fff,stroke:none
+    style GHA fill:#2088ff,color:#fff,stroke:none
+    style Build fill:#4caf50,color:#fff,stroke:none
+    style Docker fill:#2496ed,color:#fff,stroke:none
+    style Hub fill:#2496ed,color:#fff,stroke:none
+    style Deploy fill:#ff9800,color:#fff,stroke:none
+            </pre>
+        </div>
+
+        <h3>GitHub Actions 워크플로우</h3>
+        <table>
+            <thead>
+                <tr><th>단계</th><th>작업</th><th>조건</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>1. 트리거</strong></td><td>main 브랜치 push 또는 PR merge</td><td>-</td></tr>
+                <tr><td><strong>2. 빌드</strong></td><td>Gradle 빌드 (Backend) / npm build (Frontend)</td><td>-</td></tr>
+                <tr><td><strong>3. 테스트</strong></td><td>단위 테스트 실행</td><td>테스트 실패 시 중단</td></tr>
+                <tr><td><strong>4. Docker</strong></td><td>Docker 이미지 빌드 및 Docker Hub push</td><td>빌드/테스트 성공 시</td></tr>
+                <tr><td><strong>5. 배포</strong></td><td>서버에 SSH 접속 → docker compose pull & restart</td><td>Docker push 성공 시</td></tr>
+            </tbody>
+        </table>
+
+        <h3>브랜치 전략</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+gitGraph
+    commit id: "init"
+    branch develop
+    checkout develop
+    commit id: "feature start"
+    branch feature/auth
+    checkout feature/auth
+    commit id: "auth impl"
+    commit id: "auth test"
+    checkout develop
+    merge feature/auth id: "merge auth"
+    branch feature/post
+    checkout feature/post
+    commit id: "post impl"
+    checkout develop
+    merge feature/post id: "merge post"
+    checkout main
+    merge develop id: "release v1.0" tag: "v1.0"
+            </pre>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>브랜치</th><th>용도</th><th>규칙</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>main</code></td><td>운영 배포</td><td>develop에서 merge만 허용, 직접 push 금지</td></tr>
+                <tr><td><code>develop</code></td><td>개발 통합</td><td>feature 브랜치에서 merge</td></tr>
+                <tr><td><code>feature/*</code></td><td>기능 개발</td><td>develop에서 분기, 완료 후 PR → develop merge</td></tr>
+                <tr><td><code>hotfix/*</code></td><td>긴급 수정</td><td>main에서 분기, main과 develop 양쪽에 merge</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 8. 모니터링 (MSA) -->
+    <div class="section" id="monitoring">
+        <h2>8. 모니터링 (MSA)</h2>
+
+        <h3>8.1 분산 추적 (Zipkin)</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant G as Gateway
+    participant P as Post Service
+    participant A as Auth Service
+    participant Z as Zipkin
+
+    C->>G: GET /api/feed (traceId: abc123)
+    G->>P: 게시글 조회 (traceId: abc123, spanId: 001)
+    P->>A: 작성자 정보 조회 (traceId: abc123, spanId: 002)
+    A-->>P: 작성자 응답
+    P-->>G: 게시글 응답
+    G-->>C: 피드 응답
+
+    G-.->Z: span 데이터 전송
+    P-.->Z: span 데이터 전송
+    A-.->Z: span 데이터 전송
+
+    Note over Z: traceId: abc123 으로<br/>전체 요청 흐름 추적 가능
+            </pre>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>도구</th><th>용도</th><th>포트</th><th>접속 URL</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>Zipkin</strong></td><td>분산 추적 (요청이 어떤 서비스를 거치는지)</td><td>537</td><td>http://localhost:537</td></tr>
+                <tr><td><strong>Eureka Dashboard</strong></td><td>서비스 등록 현황 확인</td><td>522</td><td>http://localhost:522</td></tr>
+                <tr><td><strong>MinIO Console</strong></td><td>이미지 파일 관리</td><td>536</td><td>http://localhost:536</td></tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            Prometheus + Grafana는 추후 필요 시 추가합니다. 초기에는 Zipkin과 Eureka Dashboard만으로 충분합니다.
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Naru Project &copy; 2026 | 인프라 구성도 v1.0</p>
+    </div>
+
+</div>
+</body>
+</html>

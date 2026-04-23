@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naru - 디렉토리 구조 설계서</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.7;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+
+        .header {
+            background: linear-gradient(135deg, #37474f, #546e7a);
+            color: white;
+            padding: 50px 40px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .meta {
+            margin-top: 20px;
+            display: flex;
+            gap: 24px;
+            font-size: 0.9em;
+            opacity: 0.85;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 1.5em;
+            color: #37474f;
+            margin-bottom: 8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #eceff1;
+        }
+        .section h3 {
+            font-size: 1.15em;
+            color: #555;
+            margin: 24px 0 12px 0;
+        }
+        .section h4 {
+            font-size: 1.02em;
+            color: #37474f;
+            margin: 20px 0 8px 0;
+        }
+        .section p {
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.88em;
+        }
+        thead th {
+            background: #37474f;
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        thead th:first-child { border-radius: 8px 0 0 0; }
+        thead th:last-child { border-radius: 0 8px 0 0; }
+        tbody td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        tbody tr:hover { background: #f5f7f8; }
+        tbody tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+        tbody tr:last-child td:last-child { border-radius: 0 0 8px 0; }
+
+        .toc {
+            background: white;
+            border-radius: 12px;
+            padding: 28px 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .toc h2 { font-size: 1.3em; color: #333; margin-bottom: 14px; }
+        .toc ol { padding-left: 20px; }
+        .toc li { margin: 6px 0; }
+        .toc a { color: #37474f; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+
+        pre {
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 18px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.82em;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+        pre .comment { color: #6a9955; }
+        pre .folder { color: #4fc1ff; }
+        pre .file { color: #ce9178; }
+        pre .important { color: #dcdcaa; }
+
+        .note {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92em;
+            color: #555;
+        }
+
+        .compare {
+            background: #f0f4ff;
+            border-left: 4px solid #6366f1;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92em;
+            color: #555;
+        }
+
+        code {
+            background: #eceff1;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.88em;
+            color: #37474f;
+        }
+
+        .footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.85em;
+            margin-top: 40px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Naru - 디렉토리 구조 설계서</h1>
+        <p>프로젝트 폴더 및 파일 구성</p>
+        <div class="meta">
+            <span>버전: 1.0</span>
+            <span>작성일: 2026-04-16</span>
+            <span>작성자: haru</span>
+        </div>
+    </div>
+
+    <!-- TOC -->
+    <div class="toc">
+        <h2>목차</h2>
+        <ol>
+            <li><a href="#root">전체 루트 구조</a></li>
+            <li><a href="#mono-backend">모놀리식 - Backend (Spring Boot)</a></li>
+            <li><a href="#mono-frontend">모놀리식 - Frontend (Next.js)</a></li>
+            <li><a href="#mono-infra">모놀리식 - 인프라 (Docker, Nginx)</a></li>
+            <li><a href="#msa-overview">MSA - 전체 구조</a></li>
+            <li><a href="#msa-service">MSA - 개별 서비스 구조</a></li>
+            <li><a href="#msa-infra">MSA - 인프라 서비스</a></li>
+            <li><a href="#convention">네이밍 규칙</a></li>
+        </ol>
+    </div>
+
+    <!-- 1. 전체 루트 구조 -->
+    <div class="section" id="root">
+        <h2>1. 전체 루트 구조</h2>
+
+<pre>
+<span class="folder">Naru/</span>
+├── <span class="folder">Documents/</span>                        <span class="comment"># 설계 문서</span>
+│   ├── <span class="file">요구사항정의서.html</span>
+│   ├── <span class="file">서비스설계서.html</span>
+│   ├── <span class="file">모놀리식설계서.html</span>
+│   ├── <span class="file">DB설계서.html</span>
+│   ├── <span class="file">API명세서.html</span>
+│   ├── <span class="file">인프라구성도.html</span>
+│   └── <span class="file">디렉토리구조설계서.html</span>
+│
+├── <span class="folder">monolithic/</span>                        <span class="comment"># Phase 1: 모놀리식 (포트 514~519)</span>
+│   ├── <span class="file">docker-compose.yml</span>
+│   ├── <span class="file">.env</span>
+│   ├── <span class="folder">nginx/</span>
+│   ├── <span class="folder">backend/</span>
+│   └── <span class="folder">frontend/</span>
+│
+└── <span class="folder">msa/</span>                               <span class="comment"># Phase 2: MSA (포트 520~537)</span>
+    ├── <span class="file">docker-compose.yml</span>
+    ├── <span class="file">.env</span>
+    ├── <span class="folder">nginx/</span>
+    ├── <span class="folder">config-repo/</span>
+    ├── <span class="folder">eureka-server/</span>
+    ├── <span class="folder">config-server/</span>
+    ├── <span class="folder">gateway/</span>
+    ├── <span class="folder">auth-service/</span>
+    ├── <span class="folder">post-service/</span>
+    ├── <span class="folder">feed-service/</span>
+    ├── <span class="folder">social-service/</span>
+    ├── <span class="folder">search-service/</span>
+    ├── <span class="folder">notification-service/</span>
+    └── <span class="folder">frontend/</span>
+</pre>
+    </div>
+
+    <!-- 2. 모놀리식 - Backend -->
+    <div class="section" id="mono-backend">
+        <h2>2. 모놀리식 - Backend (Spring Boot)</h2>
+
+<pre>
+<span class="folder">monolithic/backend/</span>
+├── <span class="file">Dockerfile</span>
+├── <span class="file">build.gradle</span>
+├── <span class="file">settings.gradle</span>
+├── <span class="file">.gitignore</span>
+├── <span class="folder">gradle/</span>
+│   └── <span class="folder">wrapper/</span>
+├── <span class="file">gradlew</span>
+├── <span class="file">gradlew.bat</span>
+│
+└── <span class="folder">src/</span>
+    ├── <span class="folder">main/</span>
+    │   ├── <span class="folder">java/com/naru/</span>
+    │   │   ├── <span class="file important">NaruApplication.java</span>          <span class="comment"># 메인 클래스</span>
+    │   │   │
+    │   │   ├── <span class="folder">global/</span>                        <span class="comment"># 공통 설정</span>
+    │   │   │   ├── <span class="folder">config/</span>
+    │   │   │   │   ├── <span class="file">SecurityConfig.java</span>      <span class="comment"># Spring Security 설정</span>
+    │   │   │   │   ├── <span class="file">RedisConfig.java</span>         <span class="comment"># Redis 연결 설정</span>
+    │   │   │   │   ├── <span class="file">MinioConfig.java</span>         <span class="comment"># MinIO(S3) 설정</span>
+    │   │   │   │   ├── <span class="file">WebConfig.java</span>           <span class="comment"># CORS, 인터셉터 설정</span>
+    │   │   │   │   └── <span class="file">JpaConfig.java</span>           <span class="comment"># JPA Auditing 설정</span>
+    │   │   │   ├── <span class="folder">security/</span>
+    │   │   │   │   ├── <span class="file">JwtTokenProvider.java</span>    <span class="comment"># JWT 생성/검증</span>
+    │   │   │   │   ├── <span class="file">JwtAuthenticationFilter.java</span>
+    │   │   │   │   └── <span class="file">CustomUserDetailsService.java</span>
+    │   │   │   ├── <span class="folder">exception/</span>
+    │   │   │   │   ├── <span class="file">GlobalExceptionHandler.java</span>  <span class="comment"># @RestControllerAdvice</span>
+    │   │   │   │   ├── <span class="file">BusinessException.java</span>
+    │   │   │   │   └── <span class="file">ErrorCode.java</span>           <span class="comment"># 에러 코드 enum</span>
+    │   │   │   ├── <span class="folder">dto/</span>
+    │   │   │   │   └── <span class="file">ApiResponse.java</span>         <span class="comment"># 공통 응답 래퍼</span>
+    │   │   │   └── <span class="folder">util/</span>
+    │   │   │       └── <span class="file">ImageUtil.java</span>           <span class="comment"># 이미지 리사이징 유틸</span>
+    │   │   │
+    │   │   ├── <span class="folder">auth/</span>                          <span class="comment"># 회원/인증 도메인</span>
+    │   │   │   ├── <span class="folder">controller/</span>
+    │   │   │   │   └── <span class="file">AuthController.java</span>
+    │   │   │   ├── <span class="folder">service/</span>
+    │   │   │   │   └── <span class="file">AuthService.java</span>
+    │   │   │   ├── <span class="folder">repository/</span>
+    │   │   │   │   └── <span class="file">UserRepository.java</span>
+    │   │   │   ├── <span class="folder">entity/</span>
+    │   │   │   │   └── <span class="file">User.java</span>
+    │   │   │   └── <span class="folder">dto/</span>
+    │   │   │       ├── <span class="file">SignupRequest.java</span>
+    │   │   │       ├── <span class="file">LoginRequest.java</span>
+    │   │   │       ├── <span class="file">LoginResponse.java</span>
+    │   │   │       ├── <span class="file">ProfileResponse.java</span>
+    │   │   │       └── <span class="file">ProfileUpdateRequest.java</span>
+    │   │   │
+    │   │   ├── <span class="folder">post/</span>                          <span class="comment"># 게시글 도메인</span>
+    │   │   │   ├── <span class="folder">controller/</span>
+    │   │   │   │   ├── <span class="file">PostController.java</span>
+    │   │   │   │   └── <span class="file">CommentController.java</span>
+    │   │   │   ├── <span class="folder">service/</span>
+    │   │   │   │   ├── <span class="file">PostService.java</span>
+    │   │   │   │   ├── <span class="file">CommentService.java</span>
+    │   │   │   │   ├── <span class="file">LikeService.java</span>
+    │   │   │   │   ├── <span class="file">BookmarkService.java</span>
+    │   │   │   │   └── <span class="file">ImageService.java</span>        <span class="comment"># S3 업로드 처리</span>
+    │   │   │   ├── <span class="folder">repository/</span>
+    │   │   │   │   ├── <span class="file">PostRepository.java</span>
+    │   │   │   │   ├── <span class="file">CommentRepository.java</span>
+    │   │   │   │   ├── <span class="file">LikeRepository.java</span>
+    │   │   │   │   ├── <span class="file">BookmarkRepository.java</span>
+    │   │   │   │   ├── <span class="file">PostImageRepository.java</span>
+    │   │   │   │   ├── <span class="file">HashtagRepository.java</span>
+    │   │   │   │   └── <span class="file">PostHashtagRepository.java</span>
+    │   │   │   ├── <span class="folder">entity/</span>
+    │   │   │   │   ├── <span class="file">Post.java</span>
+    │   │   │   │   ├── <span class="file">PostImage.java</span>
+    │   │   │   │   ├── <span class="file">Comment.java</span>
+    │   │   │   │   ├── <span class="file">Like.java</span>
+    │   │   │   │   ├── <span class="file">Bookmark.java</span>
+    │   │   │   │   ├── <span class="file">Hashtag.java</span>
+    │   │   │   │   └── <span class="file">PostHashtag.java</span>
+    │   │   │   └── <span class="folder">dto/</span>
+    │   │   │       ├── <span class="file">PostCreateRequest.java</span>
+    │   │   │       ├── <span class="file">PostUpdateRequest.java</span>
+    │   │   │       ├── <span class="file">PostDetailResponse.java</span>
+    │   │   │       ├── <span class="file">PostSummaryResponse.java</span>  <span class="comment"># 그리드 썸네일용</span>
+    │   │   │       ├── <span class="file">CommentRequest.java</span>
+    │   │   │       └── <span class="file">CommentResponse.java</span>
+    │   │   │
+    │   │   ├── <span class="folder">feed/</span>                          <span class="comment"># 피드 도메인</span>
+    │   │   │   ├── <span class="folder">controller/</span>
+    │   │   │   │   └── <span class="file">FeedController.java</span>
+    │   │   │   ├── <span class="folder">service/</span>
+    │   │   │   │   └── <span class="file">FeedService.java</span>         <span class="comment"># Redis 피드 캐시 관리</span>
+    │   │   │   └── <span class="folder">dto/</span>
+    │   │   │       └── <span class="file">FeedResponse.java</span>
+    │   │   │
+    │   │   ├── <span class="folder">social/</span>                        <span class="comment"># 소셜 도메인</span>
+    │   │   │   ├── <span class="folder">controller/</span>
+    │   │   │   │   └── <span class="file">SocialController.java</span>
+    │   │   │   ├── <span class="folder">service/</span>
+    │   │   │   │   └── <span class="file">SocialService.java</span>
+    │   │   │   ├── <span class="folder">repository/</span>
+    │   │   │   │   ├── <span class="file">FollowRepository.java</span>
+    │   │   │   │   └── <span class="file">BlockRepository.java</span>
+    │   │   │   ├── <span class="folder">entity/</span>
+    │   │   │   │   ├── <span class="file">Follow.java</span>
+    │   │   │   │   └── <span class="file">Block.java</span>
+    │   │   │   └── <span class="folder">dto/</span>
+    │   │   │       ├── <span class="file">FollowResponse.java</span>
+    │   │   │       └── <span class="file">UserSummaryResponse.java</span>
+    │   │   │
+    │   │   ├── <span class="folder">search/</span>                        <span class="comment"># 검색 도메인</span>
+    │   │   │   ├── <span class="folder">controller/</span>
+    │   │   │   │   └── <span class="file">SearchController.java</span>
+    │   │   │   ├── <span class="folder">service/</span>
+    │   │   │   │   └── <span class="file">SearchService.java</span>       <span class="comment"># LIKE/Full-Text 검색</span>
+    │   │   │   └── <span class="folder">dto/</span>
+    │   │   │       └── <span class="file">SearchResponse.java</span>
+    │   │   │
+    │   │   └── <span class="folder">notification/</span>                  <span class="comment"># 알림 도메인</span>
+    │   │       ├── <span class="folder">controller/</span>
+    │   │       │   └── <span class="file">NotificationController.java</span>
+    │   │       ├── <span class="folder">service/</span>
+    │   │       │   ├── <span class="file">NotificationService.java</span>  <span class="comment"># Redis 알림 저장/조회</span>
+    │   │       │   └── <span class="file">SseEmitterService.java</span>    <span class="comment"># SSE 연결 관리</span>
+    │   │       └── <span class="folder">dto/</span>
+    │   │           └── <span class="file">NotificationResponse.java</span>
+    │   │
+    │   └── <span class="folder">resources/</span>
+    │       ├── <span class="file important">application.yml</span>               <span class="comment"># 공통 설정</span>
+    │       ├── <span class="file">application-local.yml</span>           <span class="comment"># 로컬 개발 프로필</span>
+    │       ├── <span class="file">application-prod.yml</span>            <span class="comment"># 운영 프로필</span>
+    │       └── <span class="folder">db/migration/</span>                  <span class="comment"># Flyway 마이그레이션 (선택)</span>
+    │
+    └── <span class="folder">test/</span>
+        └── <span class="folder">java/com/naru/</span>
+            ├── <span class="folder">auth/</span>
+            │   └── <span class="file">AuthServiceTest.java</span>
+            ├── <span class="folder">post/</span>
+            │   ├── <span class="file">PostServiceTest.java</span>
+            │   └── <span class="file">PostControllerTest.java</span>
+            ├── <span class="folder">feed/</span>
+            │   └── <span class="file">FeedServiceTest.java</span>
+            ├── <span class="folder">social/</span>
+            │   └── <span class="file">SocialServiceTest.java</span>
+            └── <span class="folder">notification/</span>
+                └── <span class="file">NotificationServiceTest.java</span>
+</pre>
+
+        <h3>패키지별 역할</h3>
+        <table>
+            <thead>
+                <tr><th>패키지</th><th>레이어</th><th>역할</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>controller</code></td><td>표현 계층</td><td>HTTP 요청/응답 처리, 유효성 검증</td></tr>
+                <tr><td><code>service</code></td><td>비즈니스 계층</td><td>핵심 비즈니스 로직, 트랜잭션 관리</td></tr>
+                <tr><td><code>repository</code></td><td>데이터 접근 계층</td><td>DB 조회/저장 (Spring Data JPA)</td></tr>
+                <tr><td><code>entity</code></td><td>도메인 모델</td><td>JPA 엔티티 클래스</td></tr>
+                <tr><td><code>dto</code></td><td>데이터 전송</td><td>Request/Response 객체 (엔티티 직접 노출 방지)</td></tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            <strong>핵심 규칙:</strong> 패키지 간 의존은 <strong>Service를 통해서만</strong> 합니다. 예를 들어 <code>post.service</code>에서 <code>auth.repository</code>를 직접 호출하지 않고, <code>auth.service</code>를 통해 접근합니다. 이 규칙을 지키면 MSA 전환 시 서비스 호출을 REST API로 바꾸기만 하면 됩니다.
+        </div>
+    </div>
+
+    <!-- 3. 모놀리식 - Frontend -->
+    <div class="section" id="mono-frontend">
+        <h2>3. 모놀리식 - Frontend (Next.js)</h2>
+
+<pre>
+<span class="folder">monolithic/frontend/</span>
+├── <span class="file">Dockerfile</span>
+├── <span class="file">package.json</span>
+├── <span class="file">next.config.ts</span>
+├── <span class="file">tailwind.config.ts</span>
+├── <span class="file">tsconfig.json</span>
+├── <span class="file">.env.local</span>                             <span class="comment"># API_BASE_URL=http://localhost:515</span>
+├── <span class="file">.gitignore</span>
+│
+├── <span class="folder">public/</span>                                <span class="comment"># 정적 파일</span>
+│   ├── <span class="file">favicon.ico</span>
+│   └── <span class="folder">images/</span>
+│       └── <span class="file">default-profile.png</span>
+│
+└── <span class="folder">src/</span>
+    ├── <span class="folder">app/</span>                               <span class="comment"># Next.js App Router</span>
+    │   ├── <span class="file">layout.tsx</span>                      <span class="comment"># 루트 레이아웃 (Navbar 포함)</span>
+    │   ├── <span class="file">page.tsx</span>                        <span class="comment"># 홈 피드 페이지</span>
+    │   ├── <span class="file">globals.css</span>
+    │   │
+    │   ├── <span class="folder">login/</span>
+    │   │   └── <span class="file">page.tsx</span>                    <span class="comment"># 로그인 페이지</span>
+    │   ├── <span class="folder">signup/</span>
+    │   │   └── <span class="file">page.tsx</span>                    <span class="comment"># 회원가입 페이지</span>
+    │   ├── <span class="folder">explore/</span>
+    │   │   └── <span class="file">page.tsx</span>                    <span class="comment"># 탐색 페이지 (인기 게시글 그리드)</span>
+    │   ├── <span class="folder">search/</span>
+    │   │   └── <span class="file">page.tsx</span>                    <span class="comment"># 검색 결과 페이지</span>
+    │   ├── <span class="folder">notifications/</span>
+    │   │   └── <span class="file">page.tsx</span>                    <span class="comment"># 알림 목록 페이지</span>
+    │   ├── <span class="folder">post/</span>
+    │   │   ├── <span class="folder">new/</span>
+    │   │   │   └── <span class="file">page.tsx</span>                <span class="comment"># 게시글 작성 페이지</span>
+    │   │   └── <span class="folder">[postId]/</span>
+    │   │       └── <span class="file">page.tsx</span>                <span class="comment"># 게시글 상세 페이지</span>
+    │   ├── <span class="folder">[username]/</span>
+    │   │   ├── <span class="file">page.tsx</span>                    <span class="comment"># 사용자 프로필 페이지</span>
+    │   │   ├── <span class="folder">followers/</span>
+    │   │   │   └── <span class="file">page.tsx</span>                <span class="comment"># 팔로워 목록</span>
+    │   │   └── <span class="folder">following/</span>
+    │   │       └── <span class="file">page.tsx</span>                <span class="comment"># 팔로잉 목록</span>
+    │   └── <span class="folder">settings/</span>
+    │       └── <span class="file">page.tsx</span>                    <span class="comment"># 프로필 수정 페이지</span>
+    │
+    ├── <span class="folder">components/</span>                        <span class="comment"># 재사용 컴포넌트</span>
+    │   ├── <span class="folder">common/</span>
+    │   │   ├── <span class="file">Navbar.tsx</span>                  <span class="comment"># 상단/좌측 네비게이션</span>
+    │   │   ├── <span class="file">LoadingSpinner.tsx</span>
+    │   │   ├── <span class="file">InfiniteScrollTrigger.tsx</span>   <span class="comment"># 무한 스크롤 관찰자</span>
+    │   │   └── <span class="file">Modal.tsx</span>
+    │   ├── <span class="folder">post/</span>
+    │   │   ├── <span class="file">PostCard.tsx</span>                <span class="comment"># 피드용 게시글 카드</span>
+    │   │   ├── <span class="file">PostGrid.tsx</span>                <span class="comment"># 프로필/탐색용 그리드</span>
+    │   │   ├── <span class="file">PostDetail.tsx</span>              <span class="comment"># 게시글 상세 모달/페이지</span>
+    │   │   ├── <span class="file">ImageSlider.tsx</span>             <span class="comment"># 이미지 슬라이더</span>
+    │   │   ├── <span class="file">LikeButton.tsx</span>
+    │   │   ├── <span class="file">BookmarkButton.tsx</span>
+    │   │   ├── <span class="file">CommentList.tsx</span>
+    │   │   ├── <span class="file">CommentInput.tsx</span>
+    │   │   └── <span class="file">HashtagBadge.tsx</span>
+    │   ├── <span class="folder">profile/</span>
+    │   │   ├── <span class="file">ProfileHeader.tsx</span>           <span class="comment"># 프로필 상단 (아바타, 통계, 팔로우 버튼)</span>
+    │   │   ├── <span class="file">FollowButton.tsx</span>
+    │   │   └── <span class="file">UserListItem.tsx</span>            <span class="comment"># 팔로워/팔로잉 목록 항목</span>
+    │   ├── <span class="folder">notification/</span>
+    │   │   ├── <span class="file">NotificationBell.tsx</span>        <span class="comment"># 알림 아이콘 + 뱃지</span>
+    │   │   └── <span class="file">NotificationItem.tsx</span>
+    │   └── <span class="folder">form/</span>
+    │       ├── <span class="file">PostForm.tsx</span>                <span class="comment"># 게시글 작성 폼</span>
+    │       ├── <span class="file">ImageUploader.tsx</span>           <span class="comment"># 이미지 드래그앤드롭 업로드</span>
+    │       └── <span class="file">ProfileEditForm.tsx</span>
+    │
+    ├── <span class="folder">lib/</span>                               <span class="comment"># 유틸리티, API 클라이언트</span>
+    │   ├── <span class="file">api.ts</span>                          <span class="comment"># Axios 인스턴스 + 인터셉터</span>
+    │   ├── <span class="file">auth.ts</span>                         <span class="comment"># 토큰 저장/갱신 로직</span>
+    │   └── <span class="file">utils.ts</span>                        <span class="comment"># 날짜 포맷, 이미지 URL 등</span>
+    │
+    ├── <span class="folder">hooks/</span>                             <span class="comment"># 커스텀 훅</span>
+    │   ├── <span class="file">useAuth.ts</span>                      <span class="comment"># 로그인 상태 관리</span>
+    │   ├── <span class="file">useInfiniteScroll.ts</span>            <span class="comment"># 무한 스크롤 훅</span>
+    │   ├── <span class="file">useSSE.ts</span>                       <span class="comment"># SSE 연결 훅 (알림)</span>
+    │   └── <span class="file">useImageUpload.ts</span>               <span class="comment"># 이미지 미리보기 + 업로드</span>
+    │
+    ├── <span class="folder">stores/</span>                            <span class="comment"># Zustand 스토어</span>
+    │   ├── <span class="file">authStore.ts</span>                    <span class="comment"># 로그인 유저 정보</span>
+    │   └── <span class="file">uiStore.ts</span>                      <span class="comment"># 모달, 사이드바 등 UI 상태</span>
+    │
+    └── <span class="folder">types/</span>                             <span class="comment"># TypeScript 타입 정의</span>
+        ├── <span class="file">auth.ts</span>                         <span class="comment"># User, LoginRequest 등</span>
+        ├── <span class="file">post.ts</span>                         <span class="comment"># Post, Comment, Like 등</span>
+        ├── <span class="file">social.ts</span>                       <span class="comment"># Follow 등</span>
+        ├── <span class="file">notification.ts</span>                 <span class="comment"># Notification 등</span>
+        └── <span class="file">common.ts</span>                       <span class="comment"># ApiResponse, CursorPage 등</span>
+</pre>
+
+        <h3>주요 폴더 역할</h3>
+        <table>
+            <thead>
+                <tr><th>폴더</th><th>역할</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>app/</code></td><td>페이지 라우팅 (Next.js App Router, 파일 기반)</td></tr>
+                <tr><td><code>components/</code></td><td>재사용 가능한 UI 컴포넌트</td></tr>
+                <tr><td><code>lib/</code></td><td>API 클라이언트, 유틸리티 함수</td></tr>
+                <tr><td><code>hooks/</code></td><td>커스텀 React 훅 (로직 재사용)</td></tr>
+                <tr><td><code>stores/</code></td><td>Zustand 전역 상태 관리</td></tr>
+                <tr><td><code>types/</code></td><td>TypeScript 타입/인터페이스 정의</td></tr>
+            </tbody>
+        </table>
+
+        <div class="compare">
+            <strong>MSA 전환 시:</strong> 프론트엔드는 그대로 사용합니다. <code>.env.local</code>의 <code>API_BASE_URL</code>만 Gateway 주소로 변경하면 됩니다.
+        </div>
+    </div>
+
+    <!-- 4. 모놀리식 - 인프라 -->
+    <div class="section" id="mono-infra">
+        <h2>4. 모놀리식 - 인프라 (Docker, Nginx)</h2>
+
+<pre>
+<span class="folder">monolithic/</span>
+├── <span class="file important">docker-compose.yml</span>                 <span class="comment"># 전체 컨테이너 정의</span>
+├── <span class="file">.env</span>                                   <span class="comment"># DB 비밀번호, MinIO 키 등 환경변수</span>
+│
+└── <span class="folder">nginx/</span>
+    ├── <span class="folder">conf.d/</span>
+    │   └── <span class="file">default.conf</span>                   <span class="comment"># Nginx 리버스 프록시 설정</span>
+    └── <span class="folder">ssl/</span>
+        ├── <span class="file">fullchain.pem</span>                  <span class="comment"># SSL 인증서</span>
+        └── <span class="file">privkey.pem</span>                    <span class="comment"># SSL 개인키</span>
+</pre>
+
+        <h3>.env 파일 예시</h3>
+<pre>
+<span class="comment"># MariaDB</span>
+<span class="key">MARIADB_ROOT_PASSWORD</span>=<span class="str">your_root_password</span>
+<span class="key">MARIADB_USER</span>=<span class="str">naru</span>
+<span class="key">MARIADB_PASSWORD</span>=<span class="str">your_password</span>
+
+<span class="comment"># Redis</span>
+<span class="key">REDIS_PASSWORD</span>=<span class="str">your_redis_password</span>
+
+<span class="comment"># MinIO</span>
+<span class="key">MINIO_ROOT_USER</span>=<span class="str">minioadmin</span>
+<span class="key">MINIO_ROOT_PASSWORD</span>=<span class="str">your_minio_password</span>
+
+<span class="comment"># JWT</span>
+<span class="key">JWT_SECRET</span>=<span class="str">your_jwt_secret_key</span>
+</pre>
+
+        <div class="note">
+            <code>.env</code> 파일은 <strong>.gitignore에 추가</strong>하여 Git에 올리지 않습니다. <code>.env.example</code> 파일을 만들어 어떤 변수가 필요한지만 기록합니다.
+        </div>
+    </div>
+
+    <!-- 5. MSA - 전체 구조 -->
+    <div class="section" id="msa-overview">
+        <h2>5. MSA - 전체 구조</h2>
+
+<pre>
+<span class="folder">msa/</span>
+├── <span class="file important">docker-compose.yml</span>
+├── <span class="file">.env</span>
+│
+├── <span class="folder">nginx/</span>                                 <span class="comment"># 리버스 프록시</span>
+│   ├── <span class="folder">conf.d/</span>
+│   │   └── <span class="file">default.conf</span>
+│   └── <span class="folder">ssl/</span>
+│
+├── <span class="folder">config-repo/</span>                           <span class="comment"># 서비스 설정 파일 (Git 저장소)</span>
+│   ├── <span class="file">application.yml</span>                    <span class="comment"># 공통 설정</span>
+│   ├── <span class="file">auth-service.yml</span>
+│   ├── <span class="file">post-service.yml</span>
+│   ├── <span class="file">feed-service.yml</span>
+│   ├── <span class="file">social-service.yml</span>
+│   ├── <span class="file">search-service.yml</span>
+│   └── <span class="file">notification-service.yml</span>
+│
+├── <span class="folder">eureka-server/</span>                         <span class="comment"># 서비스 디스커버리</span>
+├── <span class="folder">config-server/</span>                         <span class="comment"># 설정 서버</span>
+├── <span class="folder">gateway/</span>                               <span class="comment"># API Gateway</span>
+│
+├── <span class="folder">auth-service/</span>                          <span class="comment"># 인증 서비스</span>
+├── <span class="folder">post-service/</span>                          <span class="comment"># 게시글 서비스</span>
+├── <span class="folder">feed-service/</span>                          <span class="comment"># 피드 서비스</span>
+├── <span class="folder">social-service/</span>                        <span class="comment"># 소셜 서비스</span>
+├── <span class="folder">search-service/</span>                        <span class="comment"># 검색 서비스</span>
+├── <span class="folder">notification-service/</span>                  <span class="comment"># 알림 서비스</span>
+│
+└── <span class="folder">frontend/</span>                              <span class="comment"># Next.js (모놀리식과 동일)</span>
+</pre>
+    </div>
+
+    <!-- 6. MSA - 개별 서비스 구조 -->
+    <div class="section" id="msa-service">
+        <h2>6. MSA - 개별 서비스 구조</h2>
+        <p>각 비즈니스 서비스는 모놀리식의 해당 패키지를 독립 프로젝트로 분리한 것입니다. 모든 서비스가 동일한 구조를 따릅니다.</p>
+
+        <h3>예시: auth-service</h3>
+<pre>
+<span class="folder">msa/auth-service/</span>
+├── <span class="file">Dockerfile</span>
+├── <span class="file">build.gradle</span>
+├── <span class="file">settings.gradle</span>
+│
+└── <span class="folder">src/main/java/com/naru/auth/</span>
+    ├── <span class="file important">AuthServiceApplication.java</span>
+    │
+    ├── <span class="folder">controller/</span>
+    │   └── <span class="file">AuthController.java</span>
+    ├── <span class="folder">service/</span>
+    │   └── <span class="file">AuthService.java</span>
+    ├── <span class="folder">repository/</span>
+    │   └── <span class="file">UserRepository.java</span>
+    ├── <span class="folder">entity/</span>
+    │   └── <span class="file">User.java</span>
+    ├── <span class="folder">dto/</span>
+    │   ├── <span class="file">SignupRequest.java</span>
+    │   ├── <span class="file">LoginRequest.java</span>
+    │   └── <span class="file">...</span>
+    ├── <span class="folder">config/</span>
+    │   ├── <span class="file">SecurityConfig.java</span>
+    │   └── <span class="file">KafkaProducerConfig.java</span>       <span class="comment"># Kafka 이벤트 발행 설정</span>
+    └── <span class="folder">event/</span>
+        └── <span class="file">UserEventPublisher.java</span>        <span class="comment"># user.created 등 이벤트 발행</span>
+</pre>
+
+        <h3>모놀리식 대비 달라지는 점</h3>
+        <table>
+            <thead>
+                <tr><th>항목</th><th>모놀리식</th><th>MSA</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>메인 클래스</strong></td><td>NaruApplication.java (1개)</td><td>각 서비스별 XxxServiceApplication.java</td></tr>
+                <tr><td><strong>다른 도메인 호출</strong></td><td>authService.getUser(id)</td><td>OpenFeign 클라이언트로 REST 호출</td></tr>
+                <tr><td><strong>이벤트 발행</strong></td><td>메서드 호출</td><td>KafkaTemplate으로 이벤트 발행</td></tr>
+                <tr><td><strong>설정 파일</strong></td><td>application.yml</td><td>Config Server에서 가져옴</td></tr>
+            </tbody>
+        </table>
+
+        <h3>추가되는 폴더/파일</h3>
+        <table>
+            <thead>
+                <tr><th>폴더/파일</th><th>역할</th><th>해당 서비스</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><code>event/</code></td><td>Kafka 이벤트 발행/구독 클래스</td><td>Auth, Post, Social (발행) / Feed, Search, Notification (구독)</td></tr>
+                <tr><td><code>client/</code></td><td>OpenFeign 클라이언트 (다른 서비스 호출)</td><td>Post, Feed, Social</td></tr>
+                <tr><td><code>KafkaProducerConfig.java</code></td><td>Kafka Producer 설정</td><td>이벤트 발행 서비스</td></tr>
+                <tr><td><code>KafkaConsumerConfig.java</code></td><td>Kafka Consumer 설정</td><td>이벤트 구독 서비스</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 7. MSA - 인프라 서비스 -->
+    <div class="section" id="msa-infra">
+        <h2>7. MSA - 인프라 서비스</h2>
+
+        <h3>eureka-server</h3>
+<pre>
+<span class="folder">msa/eureka-server/</span>
+├── <span class="file">Dockerfile</span>
+├── <span class="file">build.gradle</span>
+└── <span class="folder">src/main/</span>
+    ├── <span class="folder">java/com/naru/eureka/</span>
+    │   └── <span class="file">EurekaServerApplication.java</span>
+    └── <span class="folder">resources/</span>
+        └── <span class="file">application.yml</span>
+</pre>
+
+        <h3>config-server</h3>
+<pre>
+<span class="folder">msa/config-server/</span>
+├── <span class="file">Dockerfile</span>
+├── <span class="file">build.gradle</span>
+└── <span class="folder">src/main/</span>
+    ├── <span class="folder">java/com/naru/config/</span>
+    │   └── <span class="file">ConfigServerApplication.java</span>
+    └── <span class="folder">resources/</span>
+        └── <span class="file">application.yml</span>              <span class="comment"># config-repo 경로 지정</span>
+</pre>
+
+        <h3>gateway</h3>
+<pre>
+<span class="folder">msa/gateway/</span>
+├── <span class="file">Dockerfile</span>
+├── <span class="file">build.gradle</span>
+└── <span class="folder">src/main/</span>
+    ├── <span class="folder">java/com/naru/gateway/</span>
+    │   ├── <span class="file">GatewayApplication.java</span>
+    │   └── <span class="folder">filter/</span>
+    │       └── <span class="file">JwtAuthFilter.java</span>         <span class="comment"># JWT 검증 글로벌 필터</span>
+    └── <span class="folder">resources/</span>
+        └── <span class="file">application.yml</span>              <span class="comment"># 라우팅 규칙 정의</span>
+</pre>
+    </div>
+
+    <!-- 8. 네이밍 규칙 -->
+    <div class="section" id="convention">
+        <h2>8. 네이밍 규칙</h2>
+
+        <h3>8.1 Java (Backend)</h3>
+        <table>
+            <thead>
+                <tr><th>대상</th><th>규칙</th><th>예시</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>패키지</td><td>소문자</td><td><code>com.naru.auth</code></td></tr>
+                <tr><td>클래스</td><td>PascalCase</td><td><code>PostService</code>, <code>UserRepository</code></td></tr>
+                <tr><td>메서드/변수</td><td>camelCase</td><td><code>createPost()</code>, <code>likeCount</code></td></tr>
+                <tr><td>상수</td><td>UPPER_SNAKE_CASE</td><td><code>MAX_IMAGE_COUNT</code></td></tr>
+                <tr><td>Entity</td><td>단수형</td><td><code>Post</code>, <code>User</code> (Posts X)</td></tr>
+                <tr><td>DTO</td><td>용도 + Request/Response</td><td><code>PostCreateRequest</code>, <code>PostDetailResponse</code></td></tr>
+            </tbody>
+        </table>
+
+        <h3>8.2 TypeScript (Frontend)</h3>
+        <table>
+            <thead>
+                <tr><th>대상</th><th>규칙</th><th>예시</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>컴포넌트</td><td>PascalCase</td><td><code>PostCard.tsx</code>, <code>LikeButton.tsx</code></td></tr>
+                <tr><td>훅</td><td>use + PascalCase</td><td><code>useAuth.ts</code>, <code>useSSE.ts</code></td></tr>
+                <tr><td>유틸</td><td>camelCase</td><td><code>api.ts</code>, <code>utils.ts</code></td></tr>
+                <tr><td>타입</td><td>PascalCase</td><td><code>Post</code>, <code>ApiResponse</code></td></tr>
+                <tr><td>스토어</td><td>camelCase + Store</td><td><code>authStore.ts</code></td></tr>
+            </tbody>
+        </table>
+
+        <h3>8.3 파일/폴더</h3>
+        <table>
+            <thead>
+                <tr><th>대상</th><th>규칙</th><th>예시</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Docker 관련</td><td>kebab-case</td><td><code>docker-compose.yml</code></td></tr>
+                <tr><td>서비스 폴더 (MSA)</td><td>kebab-case</td><td><code>auth-service/</code>, <code>post-service/</code></td></tr>
+                <tr><td>설정 파일</td><td>kebab-case</td><td><code>application-local.yml</code></td></tr>
+                <tr><td>DB 스키마</td><td>snake_case</td><td><code>naru_auth</code>, <code>naru_post</code></td></tr>
+                <tr><td>DB 테이블/컬럼</td><td>snake_case</td><td><code>post_images</code>, <code>created_at</code></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Naru Project &copy; 2026 | 디렉토리 구조 설계서 v1.0</p>
+    </div>
+
+</div>
+</body>
+</html>

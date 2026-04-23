@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naru - 서비스 설계서</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });</script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.7;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+        .header {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 50px 40px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 8px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .meta {
+            margin-top: 20px;
+            display: flex;
+            gap: 24px;
+            font-size: 0.9em;
+            opacity: 0.85;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 1.5em;
+            color: #6366f1;
+            margin-bottom: 8px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #ede9fe;
+        }
+        .section h3 {
+            font-size: 1.15em;
+            color: #555;
+            margin: 24px 0 12px 0;
+        }
+        .section p {
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.92em;
+        }
+        thead th {
+            background: #6366f1;
+            color: white;
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+        }
+        thead th:first-child { border-radius: 8px 0 0 0; }
+        thead th:last-child { border-radius: 0 8px 0 0; }
+        tbody td {
+            padding: 11px 14px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        tbody tr:hover { background: #f8f7ff; }
+        tbody tr:last-child td:first-child { border-radius: 0 0 0 8px; }
+        tbody tr:last-child td:last-child { border-radius: 0 0 8px 0; }
+
+        .mermaid-wrapper {
+            background: #f8f7ff;
+            border: 1px solid #ddd6fe;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.82em;
+            font-weight: 600;
+        }
+        .badge.sync { background: #e0ecff; color: #1565c0; }
+        .badge.async { background: #f3e5f5; color: #7b1fa2; }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+        .tech-card {
+            background: #f8f7ff;
+            border: 1px solid #ddd6fe;
+            border-radius: 10px;
+            padding: 18px;
+        }
+        .tech-card h4 {
+            color: #6366f1;
+            margin: 0 0 8px 0;
+            font-size: 1em;
+        }
+        .tech-card p {
+            font-size: 0.88em;
+            color: #666;
+            margin: 0;
+        }
+        .tech-card .tech-name {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .toc {
+            background: white;
+            border-radius: 12px;
+            padding: 28px 36px;
+            margin-bottom: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .toc h2 { font-size: 1.3em; color: #333; margin-bottom: 14px; }
+        .toc ol { padding-left: 20px; }
+        .toc li { margin: 6px 0; }
+        .toc a { color: #6366f1; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+
+        .note {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 14px 18px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92em;
+            color: #555;
+        }
+
+        .footer {
+            text-align: center;
+            color: #aaa;
+            font-size: 0.85em;
+            margin-top: 40px;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>Naru - 서비스 설계서</h1>
+        <p>마이크로서비스 아키텍처 설계</p>
+        <div class="meta">
+            <span>버전: 1.0</span>
+            <span>작성일: 2026-04-15</span>
+            <span>작성자: haru</span>
+        </div>
+    </div>
+
+    <!-- TOC -->
+    <div class="toc">
+        <h2>목차</h2>
+        <ol>
+            <li><a href="#architecture">전체 아키텍처</a></li>
+            <li><a href="#services">서비스 정의</a></li>
+            <li><a href="#db">데이터베이스 구조</a></li>
+            <li><a href="#communication">서비스 간 통신</a></li>
+            <li><a href="#events">이벤트 흐름 (Kafka)</a></li>
+            <li><a href="#techstack">기술 스택</a></li>
+            <li><a href="#infra">인프라 서비스</a></li>
+            <li><a href="#deploy">배포 전략</a></li>
+        </ol>
+    </div>
+
+    <!-- 1. 전체 아키텍처 -->
+    <div class="section" id="architecture">
+        <h2>1. 전체 아키텍처</h2>
+        <p>Naru는 6개의 비즈니스 서비스와 3개의 인프라 서비스로 구성된 마이크로서비스 아키텍처입니다. 각 서비스는 독립된 스키마를 가지며, API Gateway를 통해 클라이언트와 통신합니다.</p>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph TB
+    Client["Client (Next.js :520)"]
+    Nginx["Nginx (Reverse Proxy)"]
+    Gateway["API Gateway (:521)"]
+    Eureka["Eureka Server (:522)"]
+    Config["Config Server (:523)"]
+
+    Auth["Auth Service (:524)"]
+    Post["Post Service (:525)"]
+    Feed["Feed Service (:526)"]
+    Social["Social Service (:527)"]
+    Search["Search Service (:528)"]
+    Notification["Notification Service (:529)"]
+
+    MariaDB[("MariaDB\n(4 schemas)")]
+    Redis[("Redis\n(feed cache / session / notification)")]
+    ES[("Elasticsearch\n(search index)")]
+    Kafka["Kafka (Event Bus)"]
+    MinIO["MinIO (S3 / 이미지)"]
+
+    Client --> Nginx --> Gateway
+    Gateway --> Eureka
+    Config -.-> Auth & Post & Feed & Social & Search & Notification
+
+    Gateway --> Auth & Post & Feed & Social & Search & Notification
+
+    Auth --> MariaDB
+    Post --> MariaDB
+    Post --> MinIO
+    Social --> MariaDB
+
+    Feed --> Redis
+    Search --> ES
+    Notification --> Redis
+
+    Auth & Post & Social -.-> Kafka
+    Kafka -.-> Feed & Search & Notification
+
+    style Client fill:#4a90d9,color:#fff,stroke:none
+    style Nginx fill:#009639,color:#fff,stroke:none
+    style Gateway fill:#6366f1,color:#fff,stroke:none
+    style Eureka fill:#6366f1,color:#fff,stroke:none
+    style Config fill:#6366f1,color:#fff,stroke:none
+    style Auth fill:#8b5cf6,color:#fff,stroke:none
+    style Post fill:#8b5cf6,color:#fff,stroke:none
+    style Feed fill:#8b5cf6,color:#fff,stroke:none
+    style Social fill:#8b5cf6,color:#fff,stroke:none
+    style Search fill:#8b5cf6,color:#fff,stroke:none
+    style Notification fill:#8b5cf6,color:#fff,stroke:none
+    style MariaDB fill:#003545,color:#fff,stroke:none
+    style Redis fill:#dc382d,color:#fff,stroke:none
+    style ES fill:#fed10a,color:#333,stroke:none
+    style Kafka fill:#231f20,color:#fff,stroke:none
+    style MinIO fill:#c72c48,color:#fff,stroke:none
+            </pre>
+        </div>
+    </div>
+
+    <!-- 2. 서비스 정의 -->
+    <div class="section" id="services">
+        <h2>2. 서비스 정의</h2>
+
+        <h3>2.1 Auth Service (인증 서비스)</h3>
+        <table>
+            <thead><tr><th>항목</th><th>내용</th></tr></thead>
+            <tbody>
+                <tr><td><strong>역할</strong></td><td>회원가입, 로그인, 토큰 관리, 프로필 관리</td></tr>
+                <tr><td><strong>포트</strong></td><td>524 → 8081</td></tr>
+                <tr><td><strong>DB</strong></td><td>MariaDB (naru_auth 스키마)</td></tr>
+                <tr><td><strong>주요 도메인</strong></td><td>User, Profile</td></tr>
+                <tr><td><strong>발행 이벤트</strong></td><td>user.created, user.updated, user.deleted</td></tr>
+                <tr><td><strong>구독 이벤트</strong></td><td>-</td></tr>
+            </tbody>
+        </table>
+
+        <h3>2.2 Post Service (게시글 서비스)</h3>
+        <table>
+            <thead><tr><th>항목</th><th>내용</th></tr></thead>
+            <tbody>
+                <tr><td><strong>역할</strong></td><td>게시글 CRUD, 이미지 업로드, 좋아요, 댓글, 북마크, 해시태그</td></tr>
+                <tr><td><strong>포트</strong></td><td>525 → 8082</td></tr>
+                <tr><td><strong>DB</strong></td><td>MariaDB (naru_post 스키마) + MinIO (이미지)</td></tr>
+                <tr><td><strong>주요 도메인</strong></td><td>Post, Image, Comment, Like, Bookmark, Hashtag</td></tr>
+                <tr><td><strong>발행 이벤트</strong></td><td>post.created, post.deleted, post.liked, post.commented</td></tr>
+                <tr><td><strong>구독 이벤트</strong></td><td>user.deleted (탈퇴 시 게시글 처리)</td></tr>
+            </tbody>
+        </table>
+
+        <h3>2.3 Feed Service (피드 서비스)</h3>
+        <table>
+            <thead><tr><th>항목</th><th>내용</th></tr></thead>
+            <tbody>
+                <tr><td><strong>역할</strong></td><td>팔로잉 기반 홈 피드 구성, 피드 캐싱</td></tr>
+                <tr><td><strong>포트</strong></td><td>526 → 8083</td></tr>
+                <tr><td><strong>DB</strong></td><td>Redis (피드 캐시)</td></tr>
+                <tr><td><strong>주요 도메인</strong></td><td>FeedItem</td></tr>
+                <tr><td><strong>발행 이벤트</strong></td><td>-</td></tr>
+                <tr><td><strong>구독 이벤트</strong></td><td>post.created, post.deleted, social.followed, social.unfollowed</td></tr>
+            </tbody>
+        </table>
+        <div class="note">
+            Feed Service는 <strong>Fan-out on Write</strong> 전략을 사용합니다. 새 게시글이 등록되면 작성자의 팔로워들 피드(Redis)에 해당 게시글 ID를 추가합니다. 피드 조회 시에는 Redis에서 게시글 ID 목록을 가져온 후, Post Service에 상세 정보를 요청합니다.
+        </div>
+
+        <h3>2.4 Social Service (소셜 서비스)</h3>
+        <table>
+            <thead><tr><th>항목</th><th>내용</th></tr></thead>
+            <tbody>
+                <tr><td><strong>역할</strong></td><td>팔로우/언팔로우, 팔로워/팔로잉 목록, 차단</td></tr>
+                <tr><td><strong>포트</strong></td><td>527 → 8084</td></tr>
+                <tr><td><strong>DB</strong></td><td>MariaDB (naru_social 스키마)</td></tr>
+                <tr><td><strong>주요 도메인</strong></td><td>Follow, Block</td></tr>
+                <tr><td><strong>발행 이벤트</strong></td><td>social.followed, social.unfollowed</td></tr>
+                <tr><td><strong>구독 이벤트</strong></td><td>user.deleted (탈퇴 시 관계 정리)</td></tr>
+            </tbody>
+        </table>
+
+        <h3>2.5 Search Service (검색 서비스)</h3>
+        <table>
+            <thead><tr><th>항목</th><th>내용</th></tr></thead>
+            <tbody>
+                <tr><td><strong>역할</strong></td><td>사용자 검색, 해시태그 검색, 게시글 전문 검색, 탐색 페이지</td></tr>
+                <tr><td><strong>포트</strong></td><td>528 → 8085</td></tr>
+                <tr><td><strong>DB</strong></td><td>Elasticsearch (naru_search 인덱스)</td></tr>
+                <tr><td><strong>주요 도메인</strong></td><td>PostIndex, UserIndex, HashtagIndex</td></tr>
+                <tr><td><strong>발행 이벤트</strong></td><td>-</td></tr>
+                <tr><td><strong>구독 이벤트</strong></td><td>post.created, post.deleted, user.created, user.updated, user.deleted</td></tr>
+            </tbody>
+        </table>
+        <div class="note">
+            Search Service는 Elasticsearch에 게시글/사용자 데이터를 비동기로 동기화합니다. Post Service나 Auth Service의 DB를 직접 조회하지 않습니다 (CQRS 패턴).
+        </div>
+
+        <h3>2.6 Notification Service (알림 서비스)</h3>
+        <table>
+            <thead><tr><th>항목</th><th>내용</th></tr></thead>
+            <tbody>
+                <tr><td><strong>역할</strong></td><td>알림 수신/저장/조회, SSE를 통한 실시간 전달</td></tr>
+                <tr><td><strong>포트</strong></td><td>529 → 8086</td></tr>
+                <tr><td><strong>DB</strong></td><td>Redis (알림 저장 및 읽음 상태)</td></tr>
+                <tr><td><strong>주요 도메인</strong></td><td>Notification</td></tr>
+                <tr><td><strong>발행 이벤트</strong></td><td>-</td></tr>
+                <tr><td><strong>구독 이벤트</strong></td><td>post.liked, post.commented, social.followed</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 3. 데이터베이스 구조 -->
+    <div class="section" id="db">
+        <h2>3. 데이터베이스 구조</h2>
+        <p>물리적 DB 인스턴스 수를 최소화하면서, 논리적으로는 서비스별 독립성을 유지합니다. MariaDB는 <strong>1개 인스턴스에서 스키마로 분리</strong>하여 MSA 원칙(Database per Service)을 지킵니다.</p>
+
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph LR
+    subgraph MariaDB["MariaDB :530 (1 instance)"]
+        direction TB
+        S1["naru_auth\n(회원/프로필)"]
+        S2["naru_post\n(게시글/댓글/좋아요)"]
+        S3["naru_social\n(팔로우/차단)"]
+    end
+
+    subgraph Redis["Redis :531"]
+        R1["feed cache\n(유저별 피드)"]
+        R2["notifications\n(알림 저장)"]
+        R3["session / token"]
+    end
+
+    subgraph ES["Elasticsearch :532"]
+        E1["naru_posts\n(게시글 인덱스)"]
+        E2["naru_users\n(사용자 인덱스)"]
+        E3["naru_hashtags\n(해시태그 인덱스)"]
+    end
+
+    Auth["Auth"] --> S1
+    Post["Post"] --> S2
+    Social["Social"] --> S3
+    Feed["Feed"] --> R1
+    Notification["Notification"] --> R2
+    Search["Search"] --> E1 & E2 & E3
+
+    style MariaDB fill:#ede9fe,stroke:#6366f1
+    style Redis fill:#fce4ec,stroke:#dc382d
+    style ES fill:#fffde7,stroke:#f9a825
+            </pre>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>DB 인스턴스</th><th>용도</th><th>접근 서비스</th><th>선정 이유</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>MariaDB</strong> (1개)</td>
+                    <td>회원, 게시글, 팔로우 (스키마 3개)</td>
+                    <td>Auth, Post, Social</td>
+                    <td>정형 데이터, 관계형 쿼리, 트랜잭션 필요</td>
+                </tr>
+                <tr>
+                    <td><strong>Redis</strong> (1개)</td>
+                    <td>피드 캐시, 알림, 세션, 토큰 블랙리스트</td>
+                    <td>Feed, Notification, Auth</td>
+                    <td>인메모리 고속 읽기/쓰기, TTL 지원, Sorted Set으로 피드 구성</td>
+                </tr>
+                <tr>
+                    <td><strong>Elasticsearch</strong> (1개)</td>
+                    <td>게시글/사용자/해시태그 검색 인덱스</td>
+                    <td>Search</td>
+                    <td>전문 검색, 형태소 분석(Nori), 자동완성</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="note">
+            각 서비스는 <strong>자기 스키마에만 접근</strong>합니다. 예를 들어 Post Service가 naru_auth 스키마를 직접 조회하지 않고, Auth Service에 REST API로 요청합니다. 물리적으로 같은 인스턴스라도 논리적 격리를 유지합니다.
+        </div>
+    </div>
+
+    <!-- 4. 서비스 간 통신 -->
+    <div class="section" id="communication">
+        <h2>4. 서비스 간 통신</h2>
+
+        <h3>4.1 통신 방식 구분</h3>
+        <table>
+            <thead>
+                <tr><th>방식</th><th>기술</th><th>사용 시점</th><th>예시</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge sync">동기</span></td>
+                    <td>REST API (OpenFeign)</td>
+                    <td>응답이 즉시 필요한 경우</td>
+                    <td>게시글 조회 시 작성자 정보 요청</td>
+                </tr>
+                <tr>
+                    <td><span class="badge async">비동기</span></td>
+                    <td>Kafka (Event)</td>
+                    <td>결과를 기다릴 필요 없는 경우</td>
+                    <td>게시글 등록 → 피드 갱신, 검색 인덱스 갱신</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>4.2 동기 통신 (REST)</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph LR
+    Post -->|"작성자 정보 조회"| Auth
+    Feed -->|"게시글 상세 조회"| Post
+    Feed -->|"팔로잉 목록 조회"| Social
+    Social -->|"사용자 정보 조회"| Auth
+
+    style Auth fill:#8b5cf6,color:#fff,stroke:none
+    style Post fill:#8b5cf6,color:#fff,stroke:none
+    style Feed fill:#8b5cf6,color:#fff,stroke:none
+    style Social fill:#8b5cf6,color:#fff,stroke:none
+            </pre>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>호출 서비스</th><th>대상 서비스</th><th>용도</th><th>Fallback</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Post</td><td>Auth</td><td>게시글 작성자 닉네임, 프로필 이미지 조회</td><td>"알 수 없는 사용자" 표시</td></tr>
+                <tr><td>Feed</td><td>Post</td><td>피드에 표시할 게시글 상세 정보 조회</td><td>해당 게시글 스킵</td></tr>
+                <tr><td>Feed</td><td>Social</td><td>사용자의 팔로잉 목록 조회 (피드 구성용)</td><td>빈 피드 표시</td></tr>
+                <tr><td>Social</td><td>Auth</td><td>팔로워/팔로잉 목록에 사용자 정보 표시</td><td>"알 수 없는 사용자" 표시</td></tr>
+            </tbody>
+        </table>
+        <div class="note">
+            동기 호출에는 반드시 <strong>Circuit Breaker (Resilience4j)</strong>를 적용합니다. 대상 서비스 장애 시 Fallback 응답을 반환하여 장애 전파를 방지합니다.
+        </div>
+
+        <h3>4.3 비동기 통신 (Kafka)</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+graph LR
+    Auth -->|"user-events"| Kafka
+    Post -->|"post-events"| Kafka
+    Social -->|"social-events"| Kafka
+
+    Kafka -->|"user-events"| Post
+    Kafka -->|"user-events"| Social
+    Kafka -->|"user-events"| Search
+
+    Kafka -->|"post-events"| Feed
+    Kafka -->|"post-events"| Search
+    Kafka -->|"post-events"| Notification
+
+    Kafka -->|"social-events"| Feed
+    Kafka -->|"social-events"| Notification
+
+    style Kafka fill:#231f20,color:#fff,stroke:none
+    style Auth fill:#8b5cf6,color:#fff,stroke:none
+    style Post fill:#8b5cf6,color:#fff,stroke:none
+    style Social fill:#8b5cf6,color:#fff,stroke:none
+    style Feed fill:#8b5cf6,color:#fff,stroke:none
+    style Search fill:#8b5cf6,color:#fff,stroke:none
+    style Notification fill:#8b5cf6,color:#fff,stroke:none
+            </pre>
+        </div>
+
+        <table>
+            <thead>
+                <tr><th>토픽</th><th>발행자</th><th>구독자</th><th>용도</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>user-events</td><td>Auth</td><td>Post, Social, Search</td><td>회원 생성/수정/탈퇴 전파</td></tr>
+                <tr><td>post-events</td><td>Post</td><td>Feed, Search, Notification</td><td>게시글 생성/삭제, 좋아요, 댓글 전파</td></tr>
+                <tr><td>social-events</td><td>Social</td><td>Feed, Notification</td><td>팔로우/언팔로우 전파</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 5. 이벤트 흐름 -->
+    <div class="section" id="events">
+        <h2>5. 이벤트 흐름 (Kafka)</h2>
+
+        <h3>5.1 게시글 작성</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor User as 사용자
+    participant P as Post
+    participant K as Kafka
+    participant F as Feed
+    participant S as Search
+
+    User->>P: 게시글 작성 (이미지 + 텍스트 + 해시태그)
+    P->>P: 게시글 저장 + S3 이미지 업로드
+    P->>K: post.created 발행
+    K->>F: post.created 수신
+    F->>F: 작성자의 팔로워들 피드(Redis)에 게시글 ID 추가
+    K->>S: post.created 수신
+    S->>S: Elasticsearch 인덱스에 게시글 추가
+            </pre>
+        </div>
+
+        <h3>5.2 좋아요</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor User as 사용자
+    participant P as Post
+    participant K as Kafka
+    participant N as Notification
+
+    User->>P: 게시글 좋아요
+    P->>P: 좋아요 저장 + 좋아요 수 갱신
+    P->>K: post.liked 발행 (게시글 작성자 ID 포함)
+    K->>N: post.liked 수신
+    N->>N: 게시글 작성자에게 알림 저장
+    N-->>N: SSE로 실시간 알림 전송
+            </pre>
+        </div>
+
+        <h3>5.3 팔로우</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor UserA as 사용자 A
+    participant SC as Social
+    participant K as Kafka
+    participant F as Feed
+    participant N as Notification
+
+    UserA->>SC: B를 팔로우
+    SC->>SC: 팔로우 관계 저장
+    SC->>K: social.followed 발행
+    K->>F: social.followed 수신
+    F->>F: B의 최근 게시글들을 A의 피드(Redis)에 추가
+    K->>N: social.followed 수신
+    N->>N: B에게 "A가 팔로우했습니다" 알림
+    N-->>N: SSE로 실시간 알림 전송
+            </pre>
+        </div>
+
+        <h3>5.4 피드 조회</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor User as 사용자
+    participant G as Gateway
+    participant F as Feed
+    participant P as Post
+    participant A as Auth
+
+    User->>G: 홈 피드 조회
+    G->>F: GET /api/feed
+    F->>F: Redis에서 유저 피드 (게시글 ID 목록) 조회
+    F->>P: 게시글 ID 목록으로 상세 정보 일괄 조회 (REST)
+    P->>A: 작성자 정보 조회 (REST)
+    A-->>P: 작성자 닉네임, 프로필 이미지
+    P-->>F: 게시글 상세 정보
+    F-->>G: 피드 응답
+    G-->>User: 피드 표시
+            </pre>
+        </div>
+
+        <h3>5.5 회원 탈퇴</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+sequenceDiagram
+    actor User as 사용자
+    participant A as Auth
+    participant K as Kafka
+    participant P as Post
+    participant SC as Social
+    participant S as Search
+
+    User->>A: 회원 탈퇴 요청
+    A->>A: 사용자 비활성화 처리
+    A->>K: user.deleted 발행
+    K->>P: 게시글/댓글/좋아요 처리
+    K->>SC: 팔로우 관계 정리
+    K->>S: 검색 인덱스에서 제거
+            </pre>
+        </div>
+    </div>
+
+    <!-- 6. 기술 스택 -->
+    <div class="section" id="techstack">
+        <h2>6. 기술 스택</h2>
+
+        <h3>6.1 Backend</h3>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>언어 / 프레임워크</h4>
+                <p><span class="tech-name">Java 21 + Spring Boot 3.x</span><br>
+                검증된 생태계, MSA 관련 라이브러리(Spring Cloud)가 풍부</p>
+            </div>
+            <div class="tech-card">
+                <h4>API Gateway</h4>
+                <p><span class="tech-name">Spring Cloud Gateway</span><br>
+                라우팅, 인증 필터, Rate Limiting, 로드밸런싱</p>
+            </div>
+            <div class="tech-card">
+                <h4>Service Discovery</h4>
+                <p><span class="tech-name">Spring Cloud Netflix Eureka</span><br>
+                서비스 등록/탐색, 동적 라우팅 지원</p>
+            </div>
+            <div class="tech-card">
+                <h4>서비스 간 통신</h4>
+                <p><span class="tech-name">Spring Cloud OpenFeign</span><br>
+                선언적 REST 클라이언트, Circuit Breaker 통합</p>
+            </div>
+            <div class="tech-card">
+                <h4>장애 격리</h4>
+                <p><span class="tech-name">Resilience4j</span><br>
+                Circuit Breaker, Retry, Rate Limiter, Fallback</p>
+            </div>
+            <div class="tech-card">
+                <h4>설정 관리</h4>
+                <p><span class="tech-name">Spring Cloud Config Server</span><br>
+                각 서비스 설정을 중앙에서 관리, Git 기반 저장</p>
+            </div>
+        </div>
+
+        <h3>6.2 Database</h3>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>관계형 데이터</h4>
+                <p><span class="tech-name">MariaDB 11</span><br>
+                회원, 게시글, 팔로우 등 정형 데이터 (스키마 분리)</p>
+            </div>
+            <div class="tech-card">
+                <h4>캐시 / 피드 / 알림</h4>
+                <p><span class="tech-name">Redis</span><br>
+                피드 캐시(Sorted Set), 알림 저장, 토큰 블랙리스트, 세션</p>
+            </div>
+            <div class="tech-card">
+                <h4>검색 엔진</h4>
+                <p><span class="tech-name">Elasticsearch</span><br>
+                게시글/사용자/해시태그 전문 검색, 형태소 분석(Nori)</p>
+            </div>
+        </div>
+
+        <h3>6.3 메시징 / 스토리지</h3>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>이벤트 브로커</h4>
+                <p><span class="tech-name">Apache Kafka</span><br>
+                서비스 간 비동기 이벤트 전달, 피드 갱신 파이프라인</p>
+            </div>
+            <div class="tech-card">
+                <h4>오브젝트 스토리지</h4>
+                <p><span class="tech-name">MinIO (S3 호환)</span><br>
+                게시글 이미지, 프로필 이미지 저장. 운영 시 AWS S3 전환 가능</p>
+            </div>
+        </div>
+
+        <h3>6.4 Frontend</h3>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>프레임워크</h4>
+                <p><span class="tech-name">Next.js 14+ (React)</span><br>
+                SSR/SSG 지원, SEO 최적화, App Router 사용</p>
+            </div>
+            <div class="tech-card">
+                <h4>스타일링</h4>
+                <p><span class="tech-name">Tailwind CSS</span><br>
+                유틸리티 기반 CSS, 빠른 UI 개발</p>
+            </div>
+            <div class="tech-card">
+                <h4>상태 관리</h4>
+                <p><span class="tech-name">Zustand + TanStack Query</span><br>
+                클라이언트 상태(Zustand) + 서버 상태(TanStack Query) 분리</p>
+            </div>
+            <div class="tech-card">
+                <h4>실시간 알림</h4>
+                <p><span class="tech-name">EventSource (SSE)</span><br>
+                서버에서 클라이언트로 단방향 실시간 알림 전달</p>
+            </div>
+        </div>
+
+        <h3>6.5 DevOps / 모니터링</h3>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h4>컨테이너</h4>
+                <p><span class="tech-name">Docker + Docker Compose</span><br>
+                전체 서비스 컨테이너화, 로컬 개발 환경 구성</p>
+            </div>
+            <div class="tech-card">
+                <h4>CI/CD</h4>
+                <p><span class="tech-name">GitHub Actions</span><br>
+                빌드, 테스트, Docker 이미지 빌드 자동화</p>
+            </div>
+            <div class="tech-card">
+                <h4>분산 추적</h4>
+                <p><span class="tech-name">Zipkin + Micrometer</span><br>
+                서비스 간 요청 추적, 병목 구간 파악</p>
+            </div>
+            <div class="tech-card">
+                <h4>모니터링</h4>
+                <p><span class="tech-name">Prometheus + Grafana</span><br>
+                메트릭 수집 및 대시보드 시각화</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. 인프라 서비스 -->
+    <div class="section" id="infra">
+        <h2>7. 인프라 서비스</h2>
+
+        <table>
+            <thead>
+                <tr><th>서비스</th><th>기술</th><th>포트</th><th>역할</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>API Gateway</strong></td><td>Spring Cloud Gateway</td><td>521 → 8080</td><td>라우팅, JWT 검증, Rate Limiting, CORS 처리</td></tr>
+                <tr><td><strong>Service Discovery</strong></td><td>Eureka Server</td><td>522 → 8761</td><td>서비스 등록/탐색, 헬스 체크</td></tr>
+                <tr><td><strong>Config Server</strong></td><td>Spring Cloud Config</td><td>523 → 8888</td><td>중앙 설정 관리, 환경별 설정 분리</td></tr>
+            </tbody>
+        </table>
+
+        <h3>API Gateway 라우팅 규칙</h3>
+        <table>
+            <thead>
+                <tr><th>경로 패턴</th><th>대상 서비스</th><th>인증 필요</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>/api/auth/signup, /api/auth/login</td><td>Auth Service</td><td>X</td></tr>
+                <tr><td>/api/auth/**</td><td>Auth Service</td><td>O</td></tr>
+                <tr><td>/api/posts (GET)</td><td>Post Service</td><td>X</td></tr>
+                <tr><td>/api/posts/**</td><td>Post Service</td><td>O</td></tr>
+                <tr><td>/api/feed/**</td><td>Feed Service</td><td>O</td></tr>
+                <tr><td>/api/social/**</td><td>Social Service</td><td>O</td></tr>
+                <tr><td>/api/search/**</td><td>Search Service</td><td>X</td></tr>
+                <tr><td>/api/notifications/**</td><td>Notification Service</td><td>O</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 8. 배포 전략 -->
+    <div class="section" id="deploy">
+        <h2>8. 배포 전략</h2>
+
+        <h3>8.1 컨테이너 구성</h3>
+        <table>
+            <thead>
+                <tr><th>컨테이너</th><th>이미지</th><th>포트</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Frontend (Next.js)</td><td>자체 빌드</td><td>520 → 3000</td></tr>
+                <tr><td>API Gateway</td><td>자체 빌드</td><td>521 → 8080</td></tr>
+                <tr><td>Eureka Server</td><td>자체 빌드</td><td>522 → 8761</td></tr>
+                <tr><td>Config Server</td><td>자체 빌드</td><td>523 → 8888</td></tr>
+                <tr><td>Auth Service</td><td>자체 빌드</td><td>524 → 8081</td></tr>
+                <tr><td>Post Service</td><td>자체 빌드</td><td>525 → 8082</td></tr>
+                <tr><td>Feed Service</td><td>자체 빌드</td><td>526 → 8083</td></tr>
+                <tr><td>Social Service</td><td>자체 빌드</td><td>527 → 8084</td></tr>
+                <tr><td>Search Service</td><td>자체 빌드</td><td>528 → 8085</td></tr>
+                <tr><td>Notification Service</td><td>자체 빌드</td><td>529 → 8086</td></tr>
+                <tr><td>MariaDB</td><td>mariadb:11</td><td>530 → 3306</td></tr>
+                <tr><td>Redis</td><td>redis:7-alpine</td><td>531 → 6379</td></tr>
+                <tr><td>Elasticsearch</td><td>elasticsearch:8.x</td><td>532 → 9200</td></tr>
+                <tr><td>Kafka</td><td>confluentinc/cp-kafka</td><td>533 → 9092</td></tr>
+                <tr><td>Zookeeper</td><td>confluentinc/cp-zookeeper</td><td>534 → 2181</td></tr>
+                <tr><td>MinIO API</td><td>minio/minio</td><td>535 → 9000</td></tr>
+                <tr><td>MinIO Console</td><td>minio/minio</td><td>536 → 9001</td></tr>
+                <tr><td>Zipkin</td><td>openzipkin/zipkin</td><td>537 → 9411</td></tr>
+            </tbody>
+        </table>
+        <div class="note">
+            총 <strong>18개 컨테이너</strong> (포트 520~537). RAM 16GB 이상 권장. 개발 시 작업 중인 서비스 위주로 실행하는 것을 권장합니다.
+        </div>
+
+        <h3>8.2 개발 단계별 계획</h3>
+        <div class="mermaid-wrapper">
+            <pre class="mermaid">
+gantt
+    title Naru 개발 로드맵
+    dateFormat YYYY-MM-DD
+    axisFormat %m/%d
+
+    section Phase 1 - 기반
+    인프라 구성 (Gateway, Eureka, Config)   :p1a, 2026-04-21, 7d
+    Auth Service                            :p1b, after p1a, 7d
+    Post Service                            :p1c, after p1b, 10d
+
+    section Phase 2 - 소셜
+    Social Service (팔로우)                  :p2a, after p1c, 7d
+    Feed Service                            :p2b, after p2a, 7d
+    Frontend 기본 UI                        :p2c, after p1c, 14d
+
+    section Phase 3 - 확장
+    Search Service + Kafka 연동             :p3a, after p2b, 10d
+    Notification Service (SSE)              :p3b, after p3a, 7d
+
+    section Phase 4 - 완성
+    모니터링 + CI/CD                        :p4a, after p3b, 7d
+    배포 + 테스트                            :p4b, after p4a, 7d
+            </pre>
+        </div>
+
+        <h3>8.3 운영 환경</h3>
+        <table>
+            <thead>
+                <tr><th>항목</th><th>계획</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>오케스트레이션</strong></td><td>Docker Compose (단일 서버) 또는 Kubernetes (확장 시)</td></tr>
+                <tr><td><strong>클라우드</strong></td><td>AWS (EC2, S3, RDS) 또는 개인 서버</td></tr>
+                <tr><td><strong>도메인 / HTTPS</strong></td><td>자체 도메인 + Let's Encrypt SSL</td></tr>
+                <tr><td><strong>CI/CD</strong></td><td>GitHub Actions → Docker Hub → 서버 배포</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>Naru Project &copy; 2026 | 서비스 설계서 v1.0</p>
+    </div>
+
+</div>
+</body>
+</html>
